@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/MS-Financeiro/">
+    <Project Path="MS-Financeiro/DabarFinance.Financeiro.Api.csproj" />
+  </Folder>
+</Solution>
