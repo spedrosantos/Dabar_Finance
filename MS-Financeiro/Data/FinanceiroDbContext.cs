@@ -1,0 +1,15 @@
+using DabarFinance.Financeiro.Api.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace DabarFinance.Financeiro.Api.Data;
+
+public class FinanceiroDbContext : DbContext
+{
+    public FinanceiroDbContext(
+        DbContextOptions<FinanceiroDbContext> options
+    ) : base(options)
+    {
+        
+    }
+    public DbSet<Instituicao> Instituicoes { get; set; }
+}
