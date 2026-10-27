@@ -1,14 +1,16 @@
-var builder = WebApplication.CreateBuilder(args);
+using DabarFinance.Financeiro.Api.Data;
+using Microsoft.EntityFrameworkCore;
 
-// Add services to the container.
+var builder = WebApplication.CreateBuilder(args);
+var conexao = builder.Configuration.GetConnectionString("DabarFinance");
+
+builder.Services.AddDbContext<FinanceiroDbContext>(options => options.UseNpgsql(conexao));
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
