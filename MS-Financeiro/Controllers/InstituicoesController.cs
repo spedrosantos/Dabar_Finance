@@ -1,3 +1,4 @@
+using System.Security.Cryptography.X509Certificates;
 using DabarFinance.Financeiro.Api.Data;
 using DabarFinance.Financeiro.Api.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -14,6 +15,19 @@ public class InstituicoesController : ControllerBase
 
         return instituicoes;
     }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Instituicao?>> BuscarId(long id)
+    {
+        var instituicao = await _context.Instituicoes.FindAsync(id);
+
+        if (instituicao == null)
+            return NotFound();
+
+        return Ok(instituicao);
+
+    }
+
 
     private readonly FinanceiroDbContext _context;
 
