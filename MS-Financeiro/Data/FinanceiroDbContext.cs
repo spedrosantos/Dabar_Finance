@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using DabarFinance.Financeiro.Api.Entities;
 using Microsoft.EntityFrameworkCore;
 
