@@ -7,7 +7,7 @@ public class Usuario
     [Column("id")]
     public long Id { get; set; }
     [Column("nome")]
-    public string nome { get; set; } = string.Empty;
+    public string Nome { get; set; } = string.Empty;
     [Column("email")]
     public string Email { get; set; } = string.Empty;
     [Column("criado_em")]

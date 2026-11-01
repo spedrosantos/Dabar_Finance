@@ -3,6 +3,7 @@ using DabarFinance.Financeiro.Api.Data;
 using DabarFinance.Financeiro.Api.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using DabarFinance.Financeiro.Api.DTOs;
 
 [ApiController]
 [Route("api/usuarios")]
@@ -29,8 +30,14 @@ public class UsuariosController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Cadastrar([FromBody] Usuario usuario)
+    public async Task<IActionResult> Cadastrar([FromBody] CadastrarUsuarioDTO dto)
     {
+        var usuario = new Usuario
+        {
+            Nome = dto.Nome,
+            Email = dto.Email
+        };
+        
         _context.Usuarios.Add(usuario);
         await _context.SaveChangesAsync();
 
