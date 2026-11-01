@@ -13,4 +13,5 @@ public class FinanceiroDbContext : DbContext
         
     }
     public DbSet<Instituicao> Instituicoes { get; set; }
+    public DbSet<Usuario> Usuarios { get; set; }
 }
