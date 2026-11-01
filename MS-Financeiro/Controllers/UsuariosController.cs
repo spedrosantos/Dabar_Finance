@@ -29,9 +29,12 @@ public class UsuariosController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Cadastrar([FromBody] Usuario usuario)
+    public async Task<IActionResult> Cadastrar([FromBody] Usuario usuario)
     {
-        return Ok(usuario);
+        _context.Usuarios.Add(usuario);
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(BuscarId), new { id = usuario.Id }, usuario);
 
     }
 
