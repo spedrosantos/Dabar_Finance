@@ -4,6 +4,8 @@ using DabarFinance.Financeiro.Api.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using DabarFinance.Financeiro.Api.DTOs;
+using System.Diagnostics.CodeAnalysis;
+using System.ComponentModel.DataAnnotations;
 
 [ApiController]
 [Route("api/usuarios")]
@@ -37,9 +39,19 @@ public class UsuariosController : ControllerBase
             Nome = dto.Nome,
             Email = dto.Email
         };
-        
+
+        bool existe = await _context.Usuarios
+        .AnyAsync(u => u.Email == dto.Email);
+
+        if (existe)
+        {
+            return Conflict("E-mail já cadastrado");
+        }
+
         _context.Usuarios.Add(usuario);
         await _context.SaveChangesAsync();
+
+
 
         return CreatedAtAction(nameof(BuscarId), new { id = usuario.Id }, usuario);
 
