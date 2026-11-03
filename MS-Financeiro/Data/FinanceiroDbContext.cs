@@ -15,6 +15,7 @@ public class FinanceiroDbContext : DbContext
     public DbSet<Instituicao> Instituicoes { get; set; }
     public DbSet<Usuario> Usuarios { get; set; }
     public DbSet<Conta> Contas { get; set; }
+    public DbSet<Movimentacao> Movimentacoes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
@@ -24,6 +25,10 @@ public class FinanceiroDbContext : DbContext
 
     modelBuilder.Entity<Conta>()
     .Property(c => c.CriadaEm)
+    .HasDefaultValueSql("NOW()");
+
+    modelBuilder.Entity<Movimentacao>()
+    .Property(m => m.CriadaEm)
     .HasDefaultValueSql("NOW()");
 
     base.OnModelCreating(modelBuilder);
