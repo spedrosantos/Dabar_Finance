@@ -14,11 +14,16 @@ public class FinanceiroDbContext : DbContext
     }
     public DbSet<Instituicao> Instituicoes { get; set; }
     public DbSet<Usuario> Usuarios { get; set; }
+    public DbSet<Conta> Contas { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
     modelBuilder.Entity<Usuario>()
     .Property(u => u.CriadoEm)
+    .HasDefaultValueSql("NOW()");
+
+    modelBuilder.Entity<Conta>()
+    .Property(c => c.CriadaEm)
     .HasDefaultValueSql("NOW()");
 
     base.OnModelCreating(modelBuilder);
