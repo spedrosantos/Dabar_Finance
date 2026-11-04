@@ -90,6 +90,21 @@ public class ContasController : ControllerBase
 
     }
 
+    [HttpGet("{id}/saldo")]
+    public async Task<ActionResult> ConsultarSaldo(long id)
+    {
+        var conta = await _context.Contas.FindAsync(id);
+
+        if (conta == null)
+        {
+            return NotFound("Conta nao encontrada");
+        }
+
+        decimal total = await _context.Movimentacoes.Where(s => s.ContaId == id).SumAsync(v => v.Valor);
+
+        return Ok(new { saldo = total });
+
+    }
 
 
     private readonly FinanceiroDbContext _context;

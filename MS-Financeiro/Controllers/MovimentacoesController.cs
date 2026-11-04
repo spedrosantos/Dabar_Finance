@@ -43,10 +43,34 @@ public class MovimentacoesController : ControllerBase
             DataMovimentacao = dto.DataMovimentacao
         };
 
+
+        if (movimentacao.Tipo == "RECEITA" && movimentacao.Valor <=0)
+        {
+            return BadRequest("Valor Invalido");
+        }
+
+        if (movimentacao.Tipo == "DESPESA" && movimentacao.Valor >=0)
+        {
+            return BadRequest("Valor Invalido");
+        }
+        if (movimentacao.Tipo != "RECEITA" && movimentacao.Tipo != "DESPESA")
+        {
+            return BadRequest("Tipo de movimentacao invalida");
+        }
+
+        bool contaExiste = await _context.Contas.AnyAsync(c => c.Id == dto.ContaId);
+
+        if (!contaExiste)
+        {
+            return BadRequest("Essa conta nao existe");
+        }
+
         _context.Movimentacoes.Add(movimentacao);
         await _context.SaveChangesAsync();
 
-        
+        return CreatedAtAction(nameof(BuscarId), new { id = movimentacao.Id }, movimentacao);
+
+
 
 
     }
@@ -55,7 +79,7 @@ public class MovimentacoesController : ControllerBase
     private readonly FinanceiroDbContext _context;
 
     public MovimentacoesController(FinanceiroDbContext context)
-    {
-        _context = context;
-    }
+{
+    _context = context;
+}
 }
