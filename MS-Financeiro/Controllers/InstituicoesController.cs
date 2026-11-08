@@ -16,7 +16,7 @@ public class InstituicoesController : ControllerBase
         return instituicoes;
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:long}")]
     public async Task<ActionResult<Instituicao?>> BuscarId(long id)
     {
         var instituicao = await _context.Instituicoes.FindAsync(id);

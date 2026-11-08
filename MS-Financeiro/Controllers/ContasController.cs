@@ -17,7 +17,7 @@ public class ContasController : ControllerBase
         return contas;
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:long}")]
     public async Task<ActionResult<Conta?>> BuscarId(long id)
     {
         var conta = await _context.Contas.FindAsync(id);
@@ -90,7 +90,7 @@ public class ContasController : ControllerBase
 
     }
 
-    [HttpGet("{id}/saldo")]
+    [HttpGet("{id:long}/saldo")]
     public async Task<ActionResult> ConsultarSaldo(long id)
     {
         var conta = await _context.Contas.FindAsync(id);
@@ -104,6 +104,21 @@ public class ContasController : ControllerBase
 
         return Ok(new { saldo = total });
 
+    }
+
+    [HttpGet ("{id:long}/extrato")]
+    public async Task<ActionResult> ConsultarExtrato(long id)
+    {
+        var conta = await _context.Contas.FindAsync(id);
+
+        if (conta == null)
+        {
+            return NotFound("Conat nao econtrada");
+        }
+
+        List<Movimentacao> extrato = await _context.Movimentacoes.Where(e => e.ContaId == id).OrderByDescending(m => m.DataMovimentacao).ToListAsync();
+
+        return Ok(extrato);
     }
 
 

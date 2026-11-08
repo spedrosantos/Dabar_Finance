@@ -19,7 +19,7 @@ public class MovimentacoesController : ControllerBase
         return movimentacoes;
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:long}")]
     public async Task<ActionResult<Movimentacao?>> BuscarId(long id)
     {
         var movimentacao = await _context.Movimentacoes.FindAsync(id);
