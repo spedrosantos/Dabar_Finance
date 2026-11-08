@@ -1,11 +1,8 @@
-using System.Security.Cryptography.X509Certificates;
 using DabarFinance.Financeiro.Api.Data;
 using DabarFinance.Financeiro.Api.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using DabarFinance.Financeiro.Api.DTOs;
-using System.Diagnostics.CodeAnalysis;
-using System.ComponentModel.DataAnnotations;
 
 [ApiController]
 [Route("api/usuarios")]

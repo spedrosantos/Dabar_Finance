@@ -70,9 +70,6 @@ public class MovimentacoesController : ControllerBase
 
         return CreatedAtAction(nameof(BuscarId), new { id = movimentacao.Id }, movimentacao);
 
-
-
-
     }
 
 
