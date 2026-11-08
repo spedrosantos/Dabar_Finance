@@ -106,17 +106,62 @@ public class ContasController : ControllerBase
 
     }
 
-    [HttpGet ("{id:long}/extrato")]
-    public async Task<ActionResult> ConsultarExtrato(long id)
+    [HttpGet("{id:long}/saldo/consolidado")]
+    public async Task<ActionResult> ConsultarSaldoConsolidado(long id)
+    {
+
+        var usuario = await _context.Usuarios.FindAsync(id);
+
+        if (usuario == null)
+        {
+            return NotFound("usuario nao econtrado");
+        }
+
+        var contas = await _context.Contas
+            .Where(c => c.UsuarioId == id)
+            .ToListAsync();
+
+        var idsContas = contas.Select(c => c.Id).ToList();
+
+        var movimentacoes = await _context.Movimentacoes.Where(m => idsContas.Contains(m.ContaId)).ToListAsync();
+
+        decimal saldoConsolidado = movimentacoes.Sum(m => m.Valor);
+
+        return Ok(saldoConsolidado);
+
+
+    }
+
+    [HttpGet("{id:long}/extrato")]
+    public async Task<ActionResult> ConsultarExtrato(long id, DateOnly? dataInicio, DateOnly? dataFim)
     {
         var conta = await _context.Contas.FindAsync(id);
 
         if (conta == null)
         {
-            return NotFound("Conat nao econtrada");
+            return NotFound("Conta nao econtrada");
         }
 
-        List<Movimentacao> extrato = await _context.Movimentacoes.Where(e => e.ContaId == id).OrderByDescending(m => m.DataMovimentacao).ToListAsync();
+        var query = _context.Movimentacoes.Where(e => e.ContaId == id);
+
+        if (dataInicio.HasValue && dataFim.HasValue && dataInicio.Value > dataFim.Value)
+        {
+            return BadRequest("A data inicial não pode ser maior que a data final.");
+        }
+
+        if (dataInicio.HasValue)
+        {
+            query = query.Where(e => e.DataMovimentacao >= dataInicio.Value);
+        }
+
+        if (dataFim.HasValue)
+        {
+            query = query.Where(e => e.DataMovimentacao <= dataFim.Value);
+        }
+
+        List<Movimentacao> extrato = await query
+       .OrderByDescending(m => m.DataMovimentacao)
+       .ToListAsync();
 
         return Ok(extrato);
     }
