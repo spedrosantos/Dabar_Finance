@@ -15,6 +15,11 @@ public class TransferenciasController : ControllerBase
 
         var contaDestino = await _context.Contas.FindAsync(dto.ContaDestinoId);
 
+        var transferenciaId = Guid.NewGuid();
+
+        var movimentacaoSaida = new Movimentacao();
+
+        movimentacaoSaida.Valor = -dto.Valor;
 
         if (contaOrigem == null || contaDestino == null)
         {

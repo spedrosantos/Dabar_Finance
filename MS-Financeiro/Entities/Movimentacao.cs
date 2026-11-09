@@ -21,5 +21,8 @@ public class Movimentacao
     [Column("data_movimentacao")]
     public DateOnly DataMovimentacao { get; set; }
 
+    [Column("transferencia_id")]
+    public Guid? TransferenciaId { get; set; }
+
 
 }
