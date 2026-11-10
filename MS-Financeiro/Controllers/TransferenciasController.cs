@@ -21,6 +21,30 @@ public class TransferenciasController : ControllerBase
 
         movimentacaoSaida.Valor = -dto.Valor;
 
+        movimentacaoSaida.Tipo = "TRANSFERENCIA_SAIDA";
+
+        movimentacaoSaida.Descricao = "Transferência enviada";
+
+        movimentacaoSaida.ContaId = dto.ContaOrigemId;
+
+        movimentacaoSaida.TransferenciaId = transferenciaId;
+
+        movimentacaoSaida.DataMovimentacao = DateOnly.FromDateTime(DateTime.Today);
+
+        var movimentacaoEntrada = new Movimentacao();
+
+        movimentacaoEntrada.Valor = dto.Valor;
+
+        movimentacaoEntrada.Tipo = "TRANSFERENCIA_ENTRADA";
+
+        movimentacaoEntrada.Descricao = "Transferência recebida";
+
+        movimentacaoEntrada.ContaId = dto.ContaDestinoId;
+
+        movimentacaoEntrada.TransferenciaId = transferenciaId;
+
+        movimentacaoEntrada.DataMovimentacao = DateOnly.FromDateTime(DateTime.Today);
+
         if (contaOrigem == null || contaDestino == null)
         {
             return NotFound("Conta nao exite");
@@ -40,13 +64,21 @@ public class TransferenciasController : ControllerBase
         {
             return BadRequest("A conta de destino nao pode ser a mesma que a de origem");
         }
+
         
+        await using var transacao = await _context.Database.BeginTransactionAsync();
+
         decimal saldoOrigem = await _context.Movimentacoes.Where(s => s.ContaId == dto.ContaOrigemId).SumAsync(v => v.Valor);
 
         if (saldoOrigem < dto.Valor)
         {
             return BadRequest("Saldo Insuficiente");
         }
+
+
+        _context.Movimentacoes.Add(movimentacaoSaida);
+        _context.Movimentacoes.Add(movimentacaoEntrada);
+        await _context.SaveChangesAsync();
 
         return Ok("Transferencia realizada");
     }
