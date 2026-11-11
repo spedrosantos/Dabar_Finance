@@ -44,12 +44,12 @@ public class MovimentacoesController : ControllerBase
         };
 
 
-        if (movimentacao.Tipo == "RECEITA" && movimentacao.Valor <=0)
+        if (movimentacao.Tipo == "RECEITA" && movimentacao.Valor <= 0)
         {
             return BadRequest("Valor Invalido");
         }
 
-        if (movimentacao.Tipo == "DESPESA" && movimentacao.Valor >=0)
+        if (movimentacao.Tipo == "DESPESA" && movimentacao.Valor >= 0)
         {
             return BadRequest("Valor Invalido");
         }
@@ -65,8 +65,25 @@ public class MovimentacoesController : ControllerBase
             return BadRequest("Essa conta nao existe");
         }
 
+        await using var transacao = await _context.Database.BeginTransactionAsync();
+
+        var contas = await _context.Contas
+          .FromSqlInterpolated(
+              $"SELECT * FROM contas WHERE id = {dto.ContaId} FOR UPDATE")
+              .ToListAsync();
+
+        decimal saldoOrigem = await _context.Movimentacoes.Where(s => s.ContaId == dto.ContaId).SumAsync(v => v.Valor);
+
+        if (dto.Tipo == "DESPESA" && saldoOrigem + dto.Valor < 0)
+        {
+            return BadRequest("Saldo Insuficiente");
+        }
+
         _context.Movimentacoes.Add(movimentacao);
         await _context.SaveChangesAsync();
+
+        await transacao.CommitAsync();
+
 
         return CreatedAtAction(nameof(BuscarId), new { id = movimentacao.Id }, movimentacao);
 
@@ -76,7 +93,7 @@ public class MovimentacoesController : ControllerBase
     private readonly FinanceiroDbContext _context;
 
     public MovimentacoesController(FinanceiroDbContext context)
-{
-    _context = context;
-}
+    {
+        _context = context;
+    }
 }
