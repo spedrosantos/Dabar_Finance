@@ -65,8 +65,13 @@ public class TransferenciasController : ControllerBase
             return BadRequest("A conta de destino nao pode ser a mesma que a de origem");
         }
 
-        
+
         await using var transacao = await _context.Database.BeginTransactionAsync();
+
+        var contas = await _context.Contas
+          .FromSqlInterpolated(
+              $"SELECT * FROM contas WHERE id = {dto.ContaOrigemId} FOR UPDATE")
+              .ToListAsync();
 
         decimal saldoOrigem = await _context.Movimentacoes.Where(s => s.ContaId == dto.ContaOrigemId).SumAsync(v => v.Valor);
 
@@ -75,10 +80,11 @@ public class TransferenciasController : ControllerBase
             return BadRequest("Saldo Insuficiente");
         }
 
-
         _context.Movimentacoes.Add(movimentacaoSaida);
         _context.Movimentacoes.Add(movimentacaoEntrada);
         await _context.SaveChangesAsync();
+
+        await transacao.CommitAsync();
 
         return Ok("Transferencia realizada");
     }
