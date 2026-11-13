@@ -1,4 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
 using DabarFinance.Financeiro.Api.Data;
 using DabarFinance.Financeiro.Api.Entities;
 using Microsoft.AspNetCore.Mvc;
