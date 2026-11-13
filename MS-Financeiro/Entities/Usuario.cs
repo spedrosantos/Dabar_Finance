@@ -12,4 +12,6 @@ public class Usuario
     public string Email { get; set; } = string.Empty;
     [Column("criado_em")]
     public DateTimeOffset CriadoEm { get; set; }
+    [Column("senha_hash")]
+    public string SenhaHash { get; set; } = string.Empty;
 }
