@@ -6,7 +6,9 @@ using Microsoft.EntityFrameworkCore;
 using DabarFinance.Financeiro.Api.DTOs;
 using System.Diagnostics.CodeAnalysis;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
 
+[Authorize]
 [ApiController]
 [Route("api/movimentacoes")]
 public class MovimentacoesController : ControllerBase

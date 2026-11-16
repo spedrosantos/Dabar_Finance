@@ -3,7 +3,9 @@ using DabarFinance.Financeiro.Api.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using DabarFinance.Financeiro.Api.DTOs;
+using Microsoft.AspNetCore.Authorization;
 
+[Authorize]
 [ApiController]
 [Route("api/contas")]
 public class ContasController : ControllerBase

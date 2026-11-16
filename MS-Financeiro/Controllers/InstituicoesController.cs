@@ -1,9 +1,11 @@
 using System.Security.Cryptography.X509Certificates;
 using DabarFinance.Financeiro.Api.Data;
 using DabarFinance.Financeiro.Api.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+[Authorize]
 [ApiController]
 [Route("api/instituicoes")]
 public class InstituicoesController : ControllerBase
