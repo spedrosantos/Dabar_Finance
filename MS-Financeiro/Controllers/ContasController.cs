@@ -53,7 +53,8 @@ public class ContasController : ControllerBase
         }
 
         var conta = await _context.Contas
-        .FirstOrDefaultAsync(c => c.UsuarioId == idUsuario.Value);
+        .FirstOrDefaultAsync(c =>
+    c.Id == id && c.UsuarioId == idUsuario.Value);
 
         if (conta == null)
             return NotFound();
@@ -75,6 +76,7 @@ public class ContasController : ControllerBase
 
         var conta = new Conta
         {
+            UsuarioId = idUsuario.Value,
             InstituicaoId = dto.InstituicaoId,
             Nome = dto.Nome,
             Tipo = dto.Tipo,
@@ -101,15 +103,6 @@ public class ContasController : ControllerBase
         {
             return BadRequest("Numero da conta Obrigatoria");
         }
-
-        bool usuarioExiste = await _context.Usuarios
-        .AnyAsync(c => c.Id == dto.UsuarioId);
-
-        if (!usuarioExiste)
-        {
-            return BadRequest("Usuario nao existe");
-        }
-
 
         if (dto.Tipo == "BANCO")
         {
