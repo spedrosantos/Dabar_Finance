@@ -4,16 +4,40 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using DabarFinance.Financeiro.Api.DTOs;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+
 
 [Authorize]
 [ApiController]
 [Route("api/contas")]
 public class ContasController : ControllerBase
 {
-    [HttpGet]
-    public async Task<List<Conta>> Listar()
+
+    private long? ObterIdUsuario()
     {
-        var contas = await _context.Contas.ToListAsync();
+        var idToken = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+
+        if (!long.TryParse(idToken, out var idUsuario))
+            return null;
+
+        return idUsuario;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<List<Conta>>> Listar()
+    {
+
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+        {
+            return Unauthorized();
+        }
+
+        var contas = await _context.Contas
+        .Where(c => c.UsuarioId == idUsuario.Value)
+        .ToListAsync();
 
         return contas;
     }
@@ -21,7 +45,15 @@ public class ContasController : ControllerBase
     [HttpGet("{id:long}")]
     public async Task<ActionResult<Conta?>> BuscarId(long id)
     {
-        var conta = await _context.Contas.FindAsync(id);
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+        {
+            return Unauthorized();
+        }
+
+        var conta = await _context.Contas
+        .FirstOrDefaultAsync(c => c.UsuarioId == idUsuario.Value);
 
         if (conta == null)
             return NotFound();
@@ -33,9 +65,16 @@ public class ContasController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CadastrarConta([FromBody] CadastrarContaDTO dto)
     {
+
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+        {
+            return Unauthorized();
+        }
+
         var conta = new Conta
         {
-            UsuarioId = dto.UsuarioId,
             InstituicaoId = dto.InstituicaoId,
             Nome = dto.Nome,
             Tipo = dto.Tipo,
@@ -100,6 +139,15 @@ public class ContasController : ControllerBase
         {
             return NotFound("Conta nao encontrada");
         }
+
+        var idToken = User.FindFirstValue(ClaimTypes.NameIdentifier)
+    ?? User.FindFirstValue("sub");
+
+        if (!long.TryParse(idToken, out var idUsuario))
+            return Unauthorized();
+
+        if (conta.UsuarioId != idUsuario)
+            return NotFound("Conta não encontrada");
 
         decimal total = await _context.Movimentacoes.Where(s => s.ContaId == id).SumAsync(v => v.Valor);
 
