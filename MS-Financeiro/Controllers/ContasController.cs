@@ -148,19 +148,19 @@ public class ContasController : ControllerBase
 
     }
 
-    [HttpGet("{id:long}/saldo/consolidado")]
-    public async Task<ActionResult> ConsultarSaldoConsolidado(long id)
+    [HttpGet("saldo/consolidado")]
+    public async Task<ActionResult> ConsultarSaldoConsolidado()
     {
 
-        var usuario = await _context.Usuarios.FindAsync(id);
+       var idUsuario = ObterIdUsuario();
 
-        if (usuario == null)
+        if (idUsuario == null)
         {
-            return NotFound("usuario nao econtrado");
+            return Unauthorized();
         }
 
         var contas = await _context.Contas
-            .Where(c => c.UsuarioId == id)
+            .Where(c => c.UsuarioId == idUsuario)
             .ToListAsync();
 
         var idsContas = contas.Select(c => c.Id).ToList();
@@ -177,11 +177,20 @@ public class ContasController : ControllerBase
     [HttpGet("{id:long}/extrato")]
     public async Task<ActionResult> ConsultarExtrato(long id, DateOnly? dataInicio, DateOnly? dataFim)
     {
-        var conta = await _context.Contas.FindAsync(id);
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+        {
+            return Unauthorized();
+        }
+
+        var conta = await _context.Contas
+    .FirstOrDefaultAsync(c =>
+        c.Id == id && c.UsuarioId == idUsuario.Value);
 
         if (conta == null)
         {
-            return NotFound("Conta nao econtrada");
+            return NotFound("Conta não encontrada");
         }
 
         var query = _context.Movimentacoes.Where(e => e.ContaId == id);
