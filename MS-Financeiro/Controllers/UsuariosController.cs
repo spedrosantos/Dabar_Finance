@@ -6,11 +6,12 @@ using DabarFinance.Financeiro.Api.DTOs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 
-[Authorize]
+
 [ApiController]
 [Route("api/usuarios")]
 public class UsuariosController : ControllerBase
 {
+    
     [HttpGet]
     public async Task<List<Usuario>> Listar()
     {
