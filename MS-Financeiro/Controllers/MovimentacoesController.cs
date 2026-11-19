@@ -25,9 +25,16 @@ public class MovimentacoesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<List<Movimentacao>> Listar()
+    public async Task<ActionResult<List<Movimentacao>>> Listar()
     {
-        var movimentacoes = await _context.Movimentacoes.ToListAsync();
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+        {
+            return Unauthorized();
+        }
+
+            var movimentacoes = await _context.Movimentacoes.ToListAsync();
 
         return movimentacoes;
     }
@@ -49,7 +56,7 @@ public class MovimentacoesController : ControllerBase
     {
 
         var idUsuario = ObterIdUsuario();
-        
+
         var movimentacao = new Movimentacao
         {
             ContaId = dto.ContaId,
