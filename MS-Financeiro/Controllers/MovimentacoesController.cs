@@ -1,18 +1,29 @@
-using System.Security.Cryptography.X509Certificates;
 using DabarFinance.Financeiro.Api.Data;
 using DabarFinance.Financeiro.Api.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using DabarFinance.Financeiro.Api.DTOs;
-using System.Diagnostics.CodeAnalysis;
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+
 
 [Authorize]
 [ApiController]
 [Route("api/movimentacoes")]
 public class MovimentacoesController : ControllerBase
 {
+
+    private long? ObterIdUsuario()
+    {
+        var idToken = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+
+        if (!long.TryParse(idToken, out var idUsuario))
+            return null;
+
+        return idUsuario;
+    }
+
     [HttpGet]
     public async Task<List<Movimentacao>> Listar()
     {
@@ -36,6 +47,9 @@ public class MovimentacoesController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CadastrarMovimentacao([FromBody] CadastrarMovimentacaoDTO dto)
     {
+
+        var idUsuario = ObterIdUsuario();
+        
         var movimentacao = new Movimentacao
         {
             ContaId = dto.ContaId,
@@ -60,12 +74,6 @@ public class MovimentacoesController : ControllerBase
             return BadRequest("Tipo de movimentacao invalida");
         }
 
-        bool contaExiste = await _context.Contas.AnyAsync(c => c.Id == dto.ContaId);
-
-        if (!contaExiste)
-        {
-            return BadRequest("Essa conta nao existe");
-        }
 
         await using var transacao = await _context.Database.BeginTransactionAsync();
 
@@ -73,6 +81,19 @@ public class MovimentacoesController : ControllerBase
           .FromSqlInterpolated(
               $"SELECT * FROM contas WHERE id = {dto.ContaId} FOR UPDATE")
               .ToListAsync();
+
+        var conta = contas.FirstOrDefault();
+
+        if (conta == null)
+        {
+            return NotFound();
+        }
+
+        if (conta.UsuarioId != idUsuario.Value)
+        {
+            return NotFound();
+        }
+
 
         decimal saldoOrigem = await _context.Movimentacoes.Where(s => s.ContaId == dto.ContaId).SumAsync(v => v.Valor);
 
