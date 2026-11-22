@@ -38,8 +38,7 @@ builder.Services.AddOpenApi(options =>
                 {
                     [new OpenApiSecuritySchemeReference("Bearer", document)] = []
                 });
-            }  
-            
+            }
         }
 
         return Task.CompletedTask;

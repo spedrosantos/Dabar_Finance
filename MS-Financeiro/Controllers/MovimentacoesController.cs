@@ -34,7 +34,14 @@ public class MovimentacoesController : ControllerBase
             return Unauthorized();
         }
 
-            var movimentacoes = await _context.Movimentacoes.ToListAsync();
+        var contas = await _context.Contas
+        .Where(c => c.UsuarioId == idUsuario)
+        .Select(c => c.Id)
+        .ToListAsync();
+
+        var movimentacoes = await _context.Movimentacoes
+        .Where(m => contas.Contains(m.ContaId))
+        .ToListAsync();
 
         return movimentacoes;
     }
@@ -56,6 +63,11 @@ public class MovimentacoesController : ControllerBase
     {
 
         var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+        {
+            return Unauthorized();
+        }
 
         var movimentacao = new Movimentacao
         {
@@ -94,6 +106,11 @@ public class MovimentacoesController : ControllerBase
         if (conta == null)
         {
             return NotFound();
+        }
+
+        if (idUsuario == null)
+        {
+            return Unauthorized();
         }
 
         if (conta.UsuarioId != idUsuario.Value)
