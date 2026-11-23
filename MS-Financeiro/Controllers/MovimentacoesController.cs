@@ -49,7 +49,21 @@ public class MovimentacoesController : ControllerBase
     [HttpGet("{id:long}")]
     public async Task<ActionResult<Movimentacao?>> BuscarId(long id)
     {
-        var movimentacao = await _context.Movimentacoes.FindAsync(id);
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+        {
+            return Unauthorized();
+        }
+
+        var idsContas = await _context.Contas
+    .Where(c => c.UsuarioId == idUsuario.Value)
+    .Select(c => c.Id)
+    .ToListAsync();
+
+        var movimentacao = await _context.Movimentacoes
+        .FirstOrDefaultAsync(m =>
+        m.Id == id && idsContas.Contains(m.ContaId));
 
         if (movimentacao == null)
             return NotFound();
@@ -106,11 +120,6 @@ public class MovimentacoesController : ControllerBase
         if (conta == null)
         {
             return NotFound();
-        }
-
-        if (idUsuario == null)
-        {
-            return Unauthorized();
         }
 
         if (conta.UsuarioId != idUsuario.Value)
