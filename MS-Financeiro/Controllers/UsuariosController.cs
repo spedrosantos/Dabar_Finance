@@ -5,30 +5,48 @@ using Microsoft.EntityFrameworkCore;
 using DabarFinance.Financeiro.Api.DTOs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 
 [ApiController]
 [Route("api/usuarios")]
 public class UsuariosController : ControllerBase
 {
-    
-    [HttpGet]
-    public async Task<List<Usuario>> Listar()
+    private long? ObterIdUsuario()
     {
-        var usuarios = await _context.Usuarios.ToListAsync();
+        var idToken = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
 
-        return usuarios;
+        if (!long.TryParse(idToken, out var idUsuario))
+            return null;
+
+        return idUsuario;
     }
 
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Usuario?>> BuscarId(long id)
+    [Authorize]
+    [HttpGet("me")]
+    public async Task<IActionResult> MeuPerfil()
     {
-        var usuario = await _context.Usuarios.FindAsync(id);
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+        {
+            return Unauthorized();
+        }
+
+        var usuario = await _context.Usuarios.FindAsync(idUsuario.Value);
 
         if (usuario == null)
+        {
             return NotFound();
+        }
 
-        return Ok(usuario);
+        return Ok(new
+        {
+            usuario.Id,
+            usuario.Nome,
+            usuario.Email
+        });
 
     }
 
@@ -56,7 +74,12 @@ public class UsuariosController : ControllerBase
         _context.Usuarios.Add(usuario);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(BuscarId), new { id = usuario.Id }, usuario);
+        return StatusCode(201, new
+        {
+            usuario.Id,
+            usuario.Nome,
+            usuario.Email
+        });
 
     }
 
