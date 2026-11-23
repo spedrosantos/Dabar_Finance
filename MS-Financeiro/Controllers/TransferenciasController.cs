@@ -4,18 +4,40 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using DabarFinance.Financeiro.Api.DTOs;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 [Authorize]
 [ApiController]
 [Route("api/transferencias")]
 public class TransferenciasController : ControllerBase
 {
+    private long? ObterIdUsuario()
+    {
+        var idToken = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+
+        if (!long.TryParse(idToken, out var idUsuario))
+            return null;
+
+        return idUsuario;
+    }
+
     [HttpPost]
     public async Task<ActionResult> Transferir([FromBody] TransferirDTO dto)
     {
+
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+        {
+            return Unauthorized();
+        }
+
         var contaOrigem = await _context.Contas.FindAsync(dto.ContaOrigemId);
 
         var contaDestino = await _context.Contas.FindAsync(dto.ContaDestinoId);
+
+
 
         var transferenciaId = Guid.NewGuid();
 
@@ -51,12 +73,12 @@ public class TransferenciasController : ControllerBase
         {
             return NotFound("Conta nao exite");
         }
-
-        if (contaOrigem.UsuarioId != contaDestino.UsuarioId)
+        if (contaOrigem.UsuarioId != idUsuario.Value ||
+                   contaDestino.UsuarioId != idUsuario.Value)
         {
-            return BadRequest("As contas pertcem a usuarios diferentes");
+            return NotFound("Conta não encontrada");
         }
-
+        
         if (dto.Valor <= 0)
         {
             return BadRequest("O valor deve ser maior que zero");
