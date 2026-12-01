@@ -33,12 +33,12 @@
             <h2>Bem-vindo de volta.</h2>
             <p>Entre na sua conta para continuar.</p>
 
-            <form>
+            <form (ngSubmit)="entrar()">
                 <label for="email">E-mail</label>
-                <input id="email" type="email" placeholder="Seu e-mail">
+                <input id="email" type="email" name="email" [(ngModel)]="email" placeholder="Seu e-mail">
 
                 <label for="senha">Senha</label>
-                <input id="senha" type="password" placeholder="Sua senha">
+                <input id="senha" type="password" name="senha" [(ngModel)]="senha" placeholder="Sua senha">
 
                 <button type="submit">Entrar</button>
             </form>

@@ -6,5 +6,17 @@ import { FormsModule } from '@angular/forms';
   imports: [FormsModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
+  
 })
-export class Login {}
+export class Login {
+  email: string = "";
+  senha: string = "";
+  carregando: boolean = false;
+  
+  entrar(): void {
+    console.log(this.email)
+  }
+};
+
+
+
