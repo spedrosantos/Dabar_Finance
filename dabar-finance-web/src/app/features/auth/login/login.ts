@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Auth } from '../../../core/services/auth';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -15,12 +16,16 @@ export class Login {
   senha: string = "";
   carregando: boolean = false;
 
-  constructor(private auth: Auth) {}
+  constructor(
+    private auth: Auth,
+    private router: Router
+  ) {}
   
   entrar(): void {
     this.auth.login(this.email, this.senha).subscribe({
       next: (resposta) => {
         this.auth.salvarToken(resposta.token)
+        this.router.navigate(['/dashboard']);
       },
       error: (erro) => {
         console.log(erro);

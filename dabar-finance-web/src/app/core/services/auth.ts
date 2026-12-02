@@ -29,6 +29,10 @@ export class Auth {
     return autenticado
   }
 
+  logout(): void {
+    this.token = ""
+  }
+
   login(email: string, senha: string) {
     const credenciais = {
       email,
