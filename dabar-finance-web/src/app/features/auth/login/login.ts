@@ -20,7 +20,7 @@ export class Login {
   entrar(): void {
     this.auth.login(this.email, this.senha).subscribe({
       next: (resposta) => {
-        console.log("login realizado");
+        this.auth.salvarToken(resposta.token)
       },
       error: (erro) => {
         console.log(erro);
