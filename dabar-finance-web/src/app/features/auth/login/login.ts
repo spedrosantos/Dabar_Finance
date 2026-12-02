@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Auth } from '../../../core/services/auth';
+
 
 @Component({
   selector: 'app-login',
@@ -12,9 +14,18 @@ export class Login {
   email: string = "";
   senha: string = "";
   carregando: boolean = false;
+
+  constructor(private auth: Auth) {}
   
   entrar(): void {
-    console.log(this.email)
+    this.auth.login(this.email, this.senha).subscribe({
+      next: (resposta) => {
+        console.log("login realizado");
+      },
+      error: (erro) => {
+        console.log(erro);
+      }
+    })
   }
 };
 
