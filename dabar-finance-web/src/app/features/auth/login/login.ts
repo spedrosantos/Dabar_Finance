@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Auth } from '../../../core/services/auth';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
+import { finalize, timeout } from 'rxjs';
 
 
 @Component({
@@ -15,7 +15,7 @@ import { finalize } from 'rxjs';
 export class Login {
   email: string = "";
   senha: string = "";
-  carregando: boolean = false;
+  carregando = signal(false);
 
   constructor(
     private auth: Auth,
@@ -23,10 +23,11 @@ export class Login {
   ) { }
 
   entrar(): void {
-    this.carregando = true
+    this.carregando.set(true)
     this.auth.login(this.email, this.senha).pipe(
+      timeout(3000),
       finalize(() => {
-        this.carregando = false
+        this.carregando.set(false)
       })
     ).subscribe({
       next: (resposta) => {
