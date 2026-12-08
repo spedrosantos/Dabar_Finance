@@ -44,7 +44,16 @@ describe('Login', () => {
     component.entrar();
     expect(login).toHaveBeenCalledTimes(1);
 
-    await vi.waitFor(() => expect(botao.disabled).toBe(false), { timeout: 2000 });
+    fixture.destroy();
+    fixture = TestBed.createComponent(Login);
+    await fixture.whenStable();
+    const telaRecarregada: HTMLElement = fixture.nativeElement;
+    const botaoRecarregado = telaRecarregada.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    expect(botaoRecarregado.disabled).toBe(true);
+    fixture.componentInstance.entrar();
+    expect(login).toHaveBeenCalledTimes(1);
+
+    await vi.waitFor(() => expect(botaoRecarregado.disabled).toBe(false), { timeout: 2000 });
   });
 
   it('mostra e oculta a senha sem enviar o formulário', async () => {

@@ -5,6 +5,7 @@ import { Auth } from '../../../core/services/auth';
 import { Router } from '@angular/router';
 import { finalize, timeout } from 'rxjs';
 
+const CHAVE_BLOQUEIO_LOGIN = 'dabar.login.bloqueadoAte';
 
 @Component({
   selector: 'app-login',
@@ -25,7 +26,12 @@ export class Login {
   constructor(
     private auth: Auth,
     private router: Router
-  ) { }
+  ) {
+    const bloqueadoAte = Number(sessionStorage.getItem(CHAVE_BLOQUEIO_LOGIN));
+    if (bloqueadoAte > Date.now()) {
+      this.bloquearLoginAte(bloqueadoAte);
+    }
+  }
 
   entrar(): void {
     if (this.carregando() || this.loginBloqueado()) {
@@ -51,14 +57,9 @@ export class Login {
         } else if (erro.status === 429) {
           const retryAfter = Number(erro.headers?.get('Retry-After') ?? 60);
           const segundos = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 60;
-          this.loginBloqueado.set(true);
-          this.mensagemErro.set('Muitas tentativas de login. Aguarde e tente novamente.');
-          const timer = setTimeout(() => {
-            unregister();
-            this.loginBloqueado.set(false);
-            this.mensagemErro.set('');
-          }, segundos * 1000);
-          const unregister = this.destroyRef.onDestroy(() => clearTimeout(timer));
+          const bloqueadoAte = Date.now() + segundos * 1000;
+          sessionStorage.setItem(CHAVE_BLOQUEIO_LOGIN, String(bloqueadoAte));
+          this.bloquearLoginAte(bloqueadoAte);
         } else if (erro.status === 0) {
           this.mensagemErro.set('Não foi possível conectar ao servidor.');
         } else if (erro.name === 'TimeoutError') {
@@ -68,6 +69,19 @@ export class Login {
         }
       }
     })
+  }
+
+  private bloquearLoginAte(bloqueadoAte: number): void {
+    this.loginBloqueado.set(true);
+    this.mensagemErro.set('Muitas tentativas de login. Aguarde e tente novamente.');
+
+    const timer = setTimeout(() => {
+      unregister();
+      sessionStorage.removeItem(CHAVE_BLOQUEIO_LOGIN);
+      this.loginBloqueado.set(false);
+      this.mensagemErro.set('');
+    }, Math.max(0, bloqueadoAte - Date.now()));
+    const unregister = this.destroyRef.onDestroy(() => clearTimeout(timer));
   }
 };
 
