@@ -16,21 +16,31 @@ export class Auth {
   private token = "";
 
   private tokenExpirado(): boolean {
-    const token = this.token
-    const partes = token.split('.')
-    const payload = partes[1]
-    const base64 = payload
-      .replaceAll("-", "+")
-      .replaceAll("_", "/");
-    const decodificado = atob(base64);
-    const dados = JSON.parse(decodificado);
-    const agora = Date.now() / 1000
+   
 
-    
+    try {
+      const token = this.token
+      const partes = token.split('.')
+      const payload = partes[1]
+      const base64 = payload
+        .replaceAll("-", "+")
+        .replaceAll("_", "/");
+      const decodificado = atob(base64);
+      const dados = JSON.parse(decodificado);
+
+      if (typeof dados.exp != 'number') {
+        return true
+      }
+
+      const agora = Date.now() / 1000
+      return dados.exp <= agora;
+
+    } catch {
+      return true
+
+    }
 
 
-
-    return false
   }
 
   salvarToken(token: string): void {
@@ -44,7 +54,7 @@ export class Auth {
   estaAutenticado(): boolean {
     const autenticado = this.token !== "";
 
-    return autenticado
+    return autenticado && !this.tokenExpirado()
   }
 
   logout(): void {
