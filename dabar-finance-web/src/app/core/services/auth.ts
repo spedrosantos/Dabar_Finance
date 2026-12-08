@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 
 interface LoginResponse {
   token: string,
@@ -11,7 +12,7 @@ interface LoginResponse {
 })
 export class Auth {
   constructor(private http: HttpClient) { }
-  private apiUrl: string = 'http://localhost:5000/api/Auth/Login';
+  private readonly apiUrl = `${environment.apiBaseUrl}/Auth/Login`;
 
   private token = "";
 

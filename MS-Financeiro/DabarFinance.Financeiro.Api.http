@@ -1,6 +1,31 @@
-@DabarFinance.Financeiro.Api_HostAddress = http://localhost:5277
+@host = http://localhost:5000
+@email = dev@example.test
+@senha = senha-ficticia-local
+@token = COLE_UM_TOKEN_LOCAL_TEMPORARIO
 
-GET {{DabarFinance.Financeiro.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Cadastrar um usuário fictício no banco local
+POST {{host}}/api/usuarios
+Content-Type: application/json
 
-###
+{
+  "nome": "Usuário de teste",
+  "email": "{{email}}",
+  "senha": "{{senha}}"
+}
+
+### Fazer login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "senha": "{{senha}}"
+}
+
+### Consultar o perfil autenticado
+GET {{host}}/api/usuarios/me
+Authorization: Bearer {{token}}
+
+### Listar as contas do usuário autenticado
+GET {{host}}/api/contas
+Authorization: Bearer {{token}}

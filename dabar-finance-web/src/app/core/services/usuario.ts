@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 
 interface UsuarioResponse {
   id: number;
@@ -13,7 +14,7 @@ interface UsuarioResponse {
 export class Usuario {
   constructor(private http: HttpClient) { }
 
-  private apiUrl = 'http://localhost:5000/api/Usuarios';
+  private readonly apiUrl = `${environment.apiBaseUrl}/Usuarios`;
 
   obterMeuPerfil() {
     return this.http.get<UsuarioResponse>(`${this.apiUrl}/me`);

@@ -5,6 +5,24 @@
 
 # dotenv files
 .env
+.env.*
+!.env.example
+!.env.*.example
+
+# Configuração local e material sensível
+appsettings.Local.json
+appsettings.*.Local.json
+*.local.http
+http-client.private.env.json
+*.pem
+*.key
+*.p12
+*.dump
+*.pgdump
+*.sql.gz
+*.sql.bak
+*.sqlite
+*.sqlite3
 
 # User-specific files
 *.rsuser
