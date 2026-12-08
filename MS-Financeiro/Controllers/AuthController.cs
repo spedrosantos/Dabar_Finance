@@ -8,6 +8,8 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Security.Cryptography;
 
 
 [ApiController]
@@ -15,6 +17,11 @@ using Microsoft.IdentityModel.Tokens;
 
 public class AuthController : ControllerBase
 {
+    private static readonly PasswordHasher<Usuario> Hasher = new();
+    private static readonly Usuario UsuarioDeVerificacao = new();
+    private static readonly string HashDeVerificacao = Hasher.HashPassword(
+        UsuarioDeVerificacao, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
+
     private readonly FinanceiroDbContext _context;
     private readonly IConfiguration _configuration;
 
@@ -27,26 +34,23 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("Login")]
     public async Task<IActionResult> Login([FromBody] LoginDTO dto)
     {
 
         var usuario = await _context.Usuarios
     .FirstOrDefaultAsync(u => u.Email == dto.Email);
 
-        if (usuario == null || string.IsNullOrEmpty(usuario.SenhaHash))
-            return Unauthorized("E-mail ou senha inválidos");
-
-        var hasher = new PasswordHasher<Usuario>();
-
-        var resultado = hasher.VerifyHashedPassword(
-            usuario,
-            usuario.SenhaHash!,
+        var temHash = !string.IsNullOrEmpty(usuario?.SenhaHash);
+        var resultado = Hasher.VerifyHashedPassword(
+            usuario ?? UsuarioDeVerificacao,
+            temHash ? usuario!.SenhaHash : HashDeVerificacao,
             dto.Senha
         );
 
-        if (resultado == PasswordVerificationResult.Failed)
+        if (usuario == null || !temHash || resultado == PasswordVerificationResult.Failed)
         {
-            return Unauthorized("Email ou senha invalidos");
+            return Unauthorized("E-mail ou senha inválidos.");
         }
 
         var chave = _configuration["Jwt:Key"]

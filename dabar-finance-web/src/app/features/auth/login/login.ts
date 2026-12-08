@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Auth } from '../../../core/services/auth';
 import { Router } from '@angular/router';
@@ -16,7 +17,10 @@ export class Login {
   email: string = "";
   senha: string = "";
   carregando = signal(false);
+  senhaVisivel = signal(false);
+  loginBloqueado = signal(false);
   mensagemErro = signal('')
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private auth: Auth,
@@ -24,10 +28,15 @@ export class Login {
   ) { }
 
   entrar(): void {
+    if (this.carregando() || this.loginBloqueado()) {
+      return;
+    }
+
     this.mensagemErro.set('')
     this.carregando.set(true)
     this.auth.login(this.email, this.senha).pipe(
       timeout(3000),
+      takeUntilDestroyed(this.destroyRef),
       finalize(() => {
         this.carregando.set(false)
       })
@@ -37,16 +46,27 @@ export class Login {
         this.router.navigate(['/dashboard']);
       },
       error: (erro) => {
-    if (erro.status === 401) {
-        this.mensagemErro.set('E-mail ou senha incorretos.');
-    } else if (erro.status === 0) {
-        this.mensagemErro.set('Não foi possível conectar ao servidor.');
-    } else if (erro.name === 'TimeoutError') {
-        this.mensagemErro.set('Tempo limite de conexão excedido.');
-    } else {
-        this.mensagemErro.set('Não foi possível realizar o login. Tente novamente mais tarde.');
-    }
-}
+        if (erro.status === 401) {
+          this.mensagemErro.set('E-mail ou senha incorretos.');
+        } else if (erro.status === 429) {
+          const retryAfter = Number(erro.headers?.get('Retry-After') ?? 60);
+          const segundos = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 60;
+          this.loginBloqueado.set(true);
+          this.mensagemErro.set('Muitas tentativas de login. Aguarde e tente novamente.');
+          const timer = setTimeout(() => {
+            unregister();
+            this.loginBloqueado.set(false);
+            this.mensagemErro.set('');
+          }, segundos * 1000);
+          const unregister = this.destroyRef.onDestroy(() => clearTimeout(timer));
+        } else if (erro.status === 0) {
+          this.mensagemErro.set('Não foi possível conectar ao servidor.');
+        } else if (erro.name === 'TimeoutError') {
+          this.mensagemErro.set('Tempo limite de conexão excedido.');
+        } else {
+          this.mensagemErro.set('Não foi possível realizar o login. Tente novamente mais tarde.');
+        }
+      }
     })
   }
 };
