@@ -1,0 +1,22 @@
+:root {
+    --safira: #1A4F8A;
+    --safira-light: #2563A8;
+    --midnight: #0D2B4E;
+    --midnight-deep: #071A30;
+    --gold: #C8922A;
+    --gold-light: #D9A843;
+    --stone: #F5F3EE;
+    --stone-dark: #E8E4DC;
+    --white: #FFFFFF;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--stone);
+    color: var(--midnight);
+}
