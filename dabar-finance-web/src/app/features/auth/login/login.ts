@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ const CHAVE_BLOQUEIO_LOGIN = 'dabar.login.bloqueadoAte';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule],
+  imports: [NgOptimizedImage, FormsModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 

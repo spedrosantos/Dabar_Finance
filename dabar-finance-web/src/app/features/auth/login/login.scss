@@ -19,11 +19,15 @@
 
 .brand-logo {
     display: flex;
+    flex-direction: column;
+    align-self: flex-start;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
+    width: 180px;
+    max-width: 100%;
 
     img {
-        width: 180px;
+        width: 100%;
         height: auto;
     }
 

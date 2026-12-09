@@ -1,0 +1,16 @@
+
+<aside>
+
+    <header>
+        <img src="images/dabar-logo.png" alt="Dabar Finance">
+    </header>
+
+   <nav>
+    @for (itemMenu of itensMenu; track itemMenu.rota) {
+        <a [routerLink]="itemMenu.rota" routerLinkActive="ativo">
+            {{ itemMenu.item }}
+        </a>
+    }
+</nav>
+
+</aside>
