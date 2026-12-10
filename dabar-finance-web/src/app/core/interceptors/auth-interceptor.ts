@@ -31,8 +31,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(reqAutenticada).pipe(
     catchError((erro) => {
-      auth.logout()
-      router.navigate(['/login'])
+      if (erro.status === 401) {
+        auth.logout()
+        router.navigate(['/login'])
+
+      } 
 
       return throwError(() => erro);
     })
