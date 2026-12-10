@@ -1,0 +1,10 @@
+@if (carregando()) {
+    <p>carregando nome...</p>
+} @else if (erro()) {
+    <p>Nao foi possivel carregar seu nome</p>
+} @else {
+    <p>{{ nomeUsuario() }}</p>
+}
+
+
+
