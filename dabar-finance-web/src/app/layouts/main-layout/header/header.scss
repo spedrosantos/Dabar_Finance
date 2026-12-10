@@ -58,3 +58,20 @@ header {
         font-size: 12px;
     }
 }
+
+.btn-sair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    margin-left: 8px;
+    border: none;
+    border-left: 1px solid #e2e8f0;
+    background: transparent;
+    color: #0d2945;
+    cursor: pointer;
+
+    &:hover {
+        color: #c9a34e;
+    }
+}

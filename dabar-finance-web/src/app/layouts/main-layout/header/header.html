@@ -11,14 +11,22 @@
 
         <div class="dados-usuario">
             @if (carregando()) {
-                <p>Carregando...</p>
+            <p>Carregando...</p>
             } @else if (erro()) {
-                <p>Perfil indisponível</p>
+            <p>Perfil indisponível</p>
             } @else {
-                <p>{{ nomeUsuario() }}</p>
+            <p>{{ nomeUsuario() }}</p>
             }
 
             <span>Minha conta</span>
         </div>
+        <button class="btn-sair" type="button" (click)="sair()" title="Sair" aria-label="Sair da aplicação">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 17l5-5-5-5" />
+                <path d="M15 12H3" />
+                <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" />
+            </svg>
+        </button>
     </div>
 </header>

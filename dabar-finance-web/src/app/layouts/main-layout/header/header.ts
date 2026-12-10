@@ -1,5 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Usuario } from '../../../core/services/usuario';
+import { Auth } from '../../../core/services/auth';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-header',
@@ -9,9 +11,18 @@ import { Usuario } from '../../../core/services/usuario';
 })
 export class Header implements OnInit {
   private usuarioService = inject(Usuario)
+  private authService = inject(Auth)
+  private router = inject(Router)
+
+
   nomeUsuario = signal<string>('')
   carregando = signal<boolean>(true)
   erro = signal<boolean>(false)
+
+  sair(): void {
+    this.authService.logout();
+    this.router.navigate(['/login'])
+  }
 
   ngOnInit(): void {
     this.usuarioService.obterMeuPerfil().subscribe({
