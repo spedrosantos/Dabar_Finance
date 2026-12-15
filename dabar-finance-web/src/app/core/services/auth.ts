@@ -15,6 +15,7 @@ export class Auth {
     return this.http.get<void>(`${environment.apiBaseUrl}/Usuarios/me`);
   }
   logout() {
+    return this.http.post<void>(`${environment.apiBaseUrl}/Auth/Logout`, {});
   }
 
   login(email: string, senha: string) {
@@ -23,7 +24,7 @@ export class Auth {
       senha
     };
 
-    
+
     return this.http.post<void>(this.apiUrl, credenciais)
   }
 }

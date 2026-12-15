@@ -20,8 +20,14 @@ export class Header implements OnInit {
   erro = signal<boolean>(false)
 
   sair(): void {
-    this.authService.logout();
-    this.router.navigate(['/login'])
+    this.authService.logout().subscribe({
+      next: () => {
+        this.router.navigate(['/login'])
+      },
+      error: (erro) => {
+        console.log(erro);
+      }
+    });
   }
 
   ngOnInit(): void {
