@@ -48,10 +48,9 @@ export class Login {
         this.carregando.set(false)
       })
     ).subscribe({
-      next: (resposta) => {
-        this.auth.salvarToken(resposta.token)
-        this.router.navigate(['/dashboard']);
-      },
+     next: () => {
+    this.router.navigate(['/dashboard']);
+},
       error: (erro) => {
         if (erro.status === 401) {
           this.mensagemErro.set('E-mail ou senha incorretos.');

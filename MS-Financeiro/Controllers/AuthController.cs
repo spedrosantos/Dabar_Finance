@@ -78,9 +78,18 @@ public class AuthController : ControllerBase
         var token = new JsonWebTokenHandler()
     .CreateToken(configuracaoToken);
 
-        return Ok(new { token });
 
+        var opcoes = new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = Request.IsHttps,
+            SameSite = SameSiteMode.Strict,
+            Expires = DateTimeOffset.UtcNow.AddMinutes(30),
+            Path = "/"
+        };
+
+        Response.Cookies.Append("dabar_token", token, opcoes);
+        return Ok();
     }
-
 
 }
