@@ -18,14 +18,24 @@ export class Header implements OnInit {
   nomeUsuario = signal<string>('')
   carregando = signal<boolean>(true)
   erro = signal<boolean>(false)
+  erroLogout = signal<string>('')
 
   sair(): void {
+    this.erroLogout.set('');
     this.authService.logout().subscribe({
       next: () => {
         this.router.navigate(['/login'])
       },
       error: (erro) => {
-        console.log(erro);
+        if (erro.status === 401) {
+          void this.router.navigate(['/login']);
+        } else if (erro.status === 403) {
+          this.erroLogout.set('Não foi possível sair. Atualize a página e tente novamente.');
+        } else if (erro.status === 0) {
+          this.erroLogout.set('Sem conexão com o servidor. Tente sair novamente.');
+        } else {
+          this.erroLogout.set('Não foi possível sair. Tente novamente.');
+        }
       }
     });
   }

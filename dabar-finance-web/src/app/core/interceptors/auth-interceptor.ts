@@ -15,8 +15,8 @@ if (!req.url.startsWith(`${environment.apiBaseUrl}/`)) {
 
   return next(req).pipe(
     catchError((erro) => {
-      if (erro.status === 401 && !requisicaoLogin && !requisicaoPerfil) {
-        router.navigate(['/login'])
+      if (erro.status === 401 && !requisicaoLogin && !requisicaoPerfil && router.url !== '/login') {
+        void router.navigate(['/login'])
 
       } 
 

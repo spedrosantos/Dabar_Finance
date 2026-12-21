@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { switchMap } from 'rxjs';
 
 
 @Injectable({
@@ -12,20 +13,33 @@ export class Auth {
 
 
   verificarSessao() {
-    return this.http.get<void>(`${environment.apiBaseUrl}/Usuarios/me`);
+    return this.http.get<void>(`${environment.apiBaseUrl}/Usuarios/me`).pipe(
+      switchMap(() => this.gerarCsrf())
+    );
   }
   logout() {
-    return this.http.post<void>(`${environment.apiBaseUrl}/Auth/Logout`, {});
+    return this.gerarCsrf().pipe(
+      switchMap(() => this.http.post<void>(`${environment.apiBaseUrl}/Auth/Logout`, {}))
+    );
   }
+
+  gerarCsrf() {
+    return this.http.get<void>(`${environment.apiBaseUrl}/Auth/csrf`);
+  }
+
 
   login(email: string, senha: string) {
     const credenciais = {
       email,
       senha
     };
-
-
-    return this.http.post<void>(this.apiUrl, credenciais)
+    return this.gerarCsrf().pipe(
+      switchMap(() =>
+        this.http.post<void>(this.apiUrl, credenciais).pipe(
+          switchMap(() => this.gerarCsrf())
+        )
+      )
+    );
   }
 }
 

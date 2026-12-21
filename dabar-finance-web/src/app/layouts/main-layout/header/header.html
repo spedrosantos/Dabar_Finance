@@ -5,6 +5,9 @@
     </div>
 
     <div class="perfil">
+        @if (erroLogout()) {
+        <p role="alert">{{ erroLogout() }}</p>
+        }
         <div class="avatar">
             {{ nomeUsuario().charAt(0).toUpperCase() }}
         </div>
