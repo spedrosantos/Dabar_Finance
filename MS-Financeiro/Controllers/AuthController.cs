@@ -10,7 +10,7 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Cryptography;
-
+using Microsoft.AspNetCore.Antiforgery;
 
 [ApiController]
 [Route("api/Auth")]
@@ -24,13 +24,20 @@ public class AuthController : ControllerBase
 
     private readonly FinanceiroDbContext _context;
     private readonly IConfiguration _configuration;
+    private readonly IAntiforgery _antiforgery;
+    private readonly IWebHostEnvironment _environment;
+
 
     public AuthController(
         FinanceiroDbContext context,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IAntiforgery antiforgery,
+        IWebHostEnvironment environment)
     {
         _context = context;
         _configuration = configuration;
+        _antiforgery = antiforgery;
+        _environment = environment;
     }
 
     [HttpPost("login")]
@@ -78,9 +85,46 @@ public class AuthController : ControllerBase
         var token = new JsonWebTokenHandler()
     .CreateToken(configuracaoToken);
 
-        return Ok(new { token });
 
+        var opcoes = new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = !_environment.IsDevelopment() || Request.IsHttps,
+            SameSite = SameSiteMode.Strict,
+            Expires = DateTimeOffset.UtcNow.AddMinutes(30),
+            Path = "/"
+        };
+
+        Response.Cookies.Append("dabar_token", token, opcoes);
+        return Ok();
     }
 
+    [HttpPost("logout")]
+    public IActionResult Logout()
+    {
+        Response.Cookies.Delete("dabar_token", new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = !_environment.IsDevelopment() || Request.IsHttps,
+            SameSite = SameSiteMode.Strict,
+            Path = "/"
+        });
+        return NoContent();
+    }
+
+    [HttpGet("csrf")]
+    public IActionResult Csrf()
+    {
+        var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
+        Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken
+            ?? throw new InvalidOperationException("Token CSRF não gerado."), new CookieOptions
+        {
+            HttpOnly = false,
+            Secure = !_environment.IsDevelopment() || Request.IsHttps,
+            SameSite = SameSiteMode.Strict,
+            Path = "/"
+        });
+        return NoContent();
+    }
 
 }

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { HttpHeaders } from '@angular/common/http';
 import { vi } from 'vitest';
+import { provideRouter } from '@angular/router';
 
 import { Login } from './login';
 import { Auth } from '../../../core/services/auth';
@@ -15,7 +16,7 @@ describe('Login', () => {
     resposta = new Subject();
     await TestBed.configureTestingModule({
       imports: [Login],
-      providers: [{ provide: Auth, useValue: { login: () => resposta } }],
+      providers: [provideRouter([]), { provide: Auth, useValue: { login: () => resposta } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Login);

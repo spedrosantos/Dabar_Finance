@@ -3,7 +3,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Auth } from '../../../core/services/auth';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, timeout } from 'rxjs';
 
 const CHAVE_BLOQUEIO_LOGIN = 'dabar.login.bloqueadoAte';
@@ -26,8 +26,13 @@ export class Login {
 
   constructor(
     private auth: Auth,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
+    const motivo = this.route.snapshot.queryParamMap.get('motivo');
+    if (motivo === 'sessao') this.mensagemErro.set('Sua sessão expirou. Entre novamente.');
+    if (motivo === 'acesso') this.mensagemErro.set('Acesso negado. Entre novamente ou procure suporte.');
+    if (motivo === 'conexao') this.mensagemErro.set('Não foi possível verificar sua sessão. Confira a conexão e tente novamente.');
     const bloqueadoAte = Number(sessionStorage.getItem(CHAVE_BLOQUEIO_LOGIN));
     if (bloqueadoAte > Date.now()) {
       this.bloquearLoginAte(bloqueadoAte);
@@ -48,10 +53,9 @@ export class Login {
         this.carregando.set(false)
       })
     ).subscribe({
-      next: (resposta) => {
-        this.auth.salvarToken(resposta.token)
-        this.router.navigate(['/dashboard']);
-      },
+     next: () => {
+    this.router.navigate(['/dashboard']);
+},
       error: (erro) => {
         if (erro.status === 401) {
           this.mensagemErro.set('E-mail ou senha incorretos.');
@@ -61,6 +65,8 @@ export class Login {
           const bloqueadoAte = Date.now() + segundos * 1000;
           sessionStorage.setItem(CHAVE_BLOQUEIO_LOGIN, String(bloqueadoAte));
           this.bloquearLoginAte(bloqueadoAte);
+        } else if (erro.status === 403) {
+          this.mensagemErro.set('Requisição recusada. Atualize a página e tente novamente.');
         } else if (erro.status === 0) {
           this.mensagemErro.set('Não foi possível conectar ao servidor.');
         } else if (erro.name === 'TimeoutError') {
