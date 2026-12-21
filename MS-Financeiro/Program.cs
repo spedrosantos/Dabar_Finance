@@ -11,7 +11,7 @@ var conexao = builder.Configuration.GetConnectionString("DabarFinance");
 
 builder.Services.AddDbContext<FinanceiroDbContext>(options => options.UseNpgsql(conexao));
 
-builder.Services.AddControllers(options =>
+builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddOpenApi(options =>
 {
