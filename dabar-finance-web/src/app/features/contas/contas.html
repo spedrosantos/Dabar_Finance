@@ -1,0 +1,17 @@
+<section aria-labelledby="titulo-contas">
+  <h1 id="titulo-contas">Contas</h1>
+  @if (carregando()) {
+    <p role="status">Carregando contas...</p>
+  } @else if (erro()) {
+    <p role="alert">Não foi possível carregar suas contas. Tente novamente mais tarde.</p>
+  } @else if (listaContas().length === 0) {
+    <p>Você ainda não tem contas cadastradas.</p>
+  } @else {
+    @for (conta of listaContas(); track conta.id) {
+      <div>
+        <h2>{{ conta.nome }}</h2>
+        <p>{{ conta.tipo }}</p>
+      </div>
+    }
+  }
+</section>
