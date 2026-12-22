@@ -127,6 +127,11 @@ public class MovimentacoesController : ControllerBase
             return NotFound();
         }
 
+        if (!conta.Ativa)
+        {
+            return Conflict("Conta arquivada não pode receber movimentações.");
+        }
+
 
         decimal saldoOrigem = await _context.Movimentacoes.Where(s => s.ContaId == dto.ContaId).SumAsync(v => v.Valor);
 

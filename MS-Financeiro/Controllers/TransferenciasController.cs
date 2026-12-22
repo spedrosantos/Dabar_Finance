@@ -33,9 +33,11 @@ public class TransferenciasController : ControllerBase
             return Unauthorized();
         }
 
-        var contaOrigem = await _context.Contas.FindAsync(dto.ContaOrigemId);
+        var contaOrigem = await _context.Contas.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == dto.ContaOrigemId);
 
-        var contaDestino = await _context.Contas.FindAsync(dto.ContaDestinoId);
+        var contaDestino = await _context.Contas.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == dto.ContaDestinoId);
 
 
 
@@ -92,10 +94,20 @@ public class TransferenciasController : ControllerBase
 
         await using var transacao = await _context.Database.BeginTransactionAsync();
 
-        var contas = await _context.Contas
-          .FromSqlInterpolated(
-              $"SELECT * FROM contas WHERE id = {dto.ContaOrigemId} FOR UPDATE")
-              .ToListAsync();
+        var primeiroId = Math.Min(dto.ContaOrigemId, dto.ContaDestinoId);
+        var segundoId = Math.Max(dto.ContaOrigemId, dto.ContaDestinoId);
+
+        var primeiraConta = await _context.Contas
+            .FromSqlInterpolated($"SELECT * FROM contas WHERE id = {primeiroId} FOR UPDATE")
+            .SingleAsync();
+        var segundaConta = await _context.Contas
+            .FromSqlInterpolated($"SELECT * FROM contas WHERE id = {segundoId} FOR UPDATE")
+            .SingleAsync();
+
+        if (!primeiraConta.Ativa || !segundaConta.Ativa)
+        {
+            return Conflict("Contas arquivadas não podem participar de transferências.");
+        }
 
         decimal saldoOrigem = await _context.Movimentacoes.Where(s => s.ContaId == dto.ContaOrigemId).SumAsync(v => v.Valor);
 
