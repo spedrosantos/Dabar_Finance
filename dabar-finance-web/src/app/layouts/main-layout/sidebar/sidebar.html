@@ -1,16 +1,64 @@
-
 <aside>
-
-    <header>
+    <div class="marca">
         <img src="images/dabar-logo.png" alt="Dabar Finance">
-    </header>
+    </div>
 
-   <nav>
-    @for (itemMenu of itensMenu; track itemMenu.rota) {
+
+    <nav>
+        @for (itemMenu of itensMenu; track itemMenu.rota) {
         <a [routerLink]="itemMenu.rota" routerLinkActive="ativo">
-            {{ itemMenu.item }}
+
+            @switch (itemMenu.icone) {
+            @case ('layout-dashboard') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="1" />
+                <rect x="14" y="3" width="7" height="5" rx="1" />
+                <rect x="14" y="12" width="7" height="9" rx="1" />
+                <rect x="3" y="16" width="7" height="5" rx="1" />
+            </svg>
+            }
+            }
+
+            <span>{{ itemMenu.item }}</span>
         </a>
-    }
-</nav>
+        }
+    </nav>
+
+
+
+    <div class="perfil">
+        @if (erroLogout()) {
+        <p class="erro-logout" role="alert">{{ erroLogout() }}</p>
+        }
+
+        <div class="dados-perfil">
+            <div class="avatar">
+                <span>{{ nomeUsuario().charAt(0).toUpperCase() }}</span>
+            </div>
+
+            <div class="dados-usuario">
+                @if (carregando()) {
+                <p>Carregando...</p>
+                } @else if (erro()) {
+                <p>Perfil indisponível</p>
+                } @else {
+                <p>{{ nomeUsuario() }}</p>
+                }
+
+                <span>Minha conta</span>
+            </div>
+
+            <button class="btn-sair" type="button" (click)="sair()" title="Sair" aria-label="Sair da aplicação">
+
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 17l5-5-5-5" />
+                    <path d="M15 12H3" />
+                    <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" />
+                </svg>
+            </button>
+        </div>
+    </div>
 
 </aside>
