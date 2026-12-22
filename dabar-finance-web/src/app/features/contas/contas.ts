@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Contas as ContasService, Conta, CadastrarConta } from '../../core/services/contas';
 import { CurrencyPipe } from '@angular/common';
 import { Instituicoes as InstituicoesService, Instituicao } from '../../core/services/instituicoes';
@@ -14,6 +14,13 @@ import { FormsModule } from '@angular/forms';
 export class Contas implements OnInit {
   private readonly contasService = inject(ContasService);
   readonly listaContas = signal<Conta[]>([]);
+  readonly contasAtivas = computed(() =>
+    this.listaContas().filter(conta => conta.ativa)
+  );
+
+  readonly contasArquivadas = computed(() =>
+    this.listaContas().filter(conta => !conta.ativa)
+  );
   readonly saldoConsolidado = signal<number | null>(null);
   readonly erroSaldo = signal(false);
   readonly carregando = signal(true);
@@ -23,6 +30,11 @@ export class Contas implements OnInit {
   readonly listaInstituicoes = signal<Instituicao[]>([]);
   readonly salvando = signal(false);
   readonly erroCadastro = signal('');
+  readonly processandoContaId = signal<number | null>(null);
+  readonly erroAcao = signal('');
+  readonly filtroContas = signal<'ATIVAS' | 'ARQUIVADAS'>('ATIVAS');
+  readonly saldosContas = signal<Record<number, number | null>>({});
+  readonly errosSaldoConta = signal<Record<number, boolean>>({});
 
   nomeConta = '';
   tipoConta: 'BANCO' | 'CARTEIRA' = 'BANCO';
@@ -91,6 +103,7 @@ export class Contas implements OnInit {
     this.contasService.listar().subscribe({
       next: (contas) => {
         this.listaContas.set(contas);
+        this.carregarSaldos(contas);
         this.carregando.set(false);
       },
       error: (erro) => {
@@ -114,6 +127,72 @@ export class Contas implements OnInit {
     });
   }
 
+  arquivarConta(conta: Conta): void {
+    if (!confirm(`Deseja arquivar a conta "${conta.nome}"?`)) {
+      return;
+    }
+
+    this.erroAcao.set('');
+    this.processandoContaId.set(conta.id);
+
+    this.contasService.arquivar(conta.id).subscribe({
+      next: () => {
+        this.processandoContaId.set(null);
+        this.carregarContas();
+      },
+      error: (erro) => {
+        console.error('Erro ao arquivar conta:', erro);
+        this.erroAcao.set('Não foi possível arquivar a conta.');
+        this.processandoContaId.set(null);
+      }
+    });
+  }
+
+  reativarConta(conta: Conta): void {
+    this.erroAcao.set('');
+    this.processandoContaId.set(conta.id);
+
+    this.contasService.reativar(conta.id).subscribe({
+      next: () => {
+        this.processandoContaId.set(null);
+        this.carregarContas();
+      },
+      error: (erro) => {
+        console.error('Erro ao reativar conta:', erro);
+        this.erroAcao.set('Não foi possível reativar a conta.');
+        this.processandoContaId.set(null);
+      }
+    });
+  }
+
+  excluirConta(conta: Conta): void {
+    if (!confirm(`Tem certeza que deseja excluir a conta "${conta.nome}"?`)) {
+      return;
+    }
+
+    this.erroAcao.set('');
+    this.processandoContaId.set(conta.id);
+
+    this.contasService.excluir(conta.id).subscribe({
+      next: () => {
+        this.processandoContaId.set(null);
+        this.carregarContas();
+        this.atualizarSaldoConsolidado();
+      },
+      error: (erro) => {
+        console.error('Erro ao excluir conta:', erro);
+
+        if (erro.status === 409) {
+          this.erroAcao.set('Esta conta possui movimentações e não pode ser excluída. Arquive-a.');
+        } else {
+          this.erroAcao.set('Não foi possível excluir a conta.');
+        }
+
+        this.processandoContaId.set(null);
+      }
+    });
+  }
+
   limparFormulario(): void {
     this.nomeConta = '';
     this.tipoConta = 'BANCO';
@@ -123,18 +202,44 @@ export class Contas implements OnInit {
     this.erroCadastro.set('');
   }
 
-  ngOnInit(): void {
-    this.contasService.listar().subscribe({
-      next: (contas) => {
-        this.listaContas.set(contas);
-        this.carregando.set(false);
-      },
-      error: (erro) => {
-        console.error('Erro ao carregar contas:', erro);
-        this.erro.set(true);
-        this.carregando.set(false);
-      }
+  nomeInstituicao(id: number | null): string {
+    if (id === null) {
+      return 'Carteira';
+    }
+
+    return this.listaInstituicoes().find(
+      instituicao => instituicao.id === id
+    )?.nome ?? 'Instituição não identificada';
+  }
+
+  carregarSaldos(contas: Conta[]): void {
+    contas.forEach(conta => {
+      this.saldosContas.update(saldos => ({
+        ...saldos,
+        [conta.id]: null
+      }));
+
+      this.contasService.consultarSaldo(conta.id).subscribe({
+        next: (resultado) => {
+          this.saldosContas.update(saldos => ({
+            ...saldos,
+            [conta.id]: resultado.saldo
+          }));
+        },
+        error: (erro) => {
+          console.error(`Erro ao carregar saldo da conta ${conta.id}:`, erro);
+
+          this.errosSaldoConta.update(erros => ({
+            ...erros,
+            [conta.id]: true
+          }));
+        }
+      });
     });
+  }
+
+  ngOnInit(): void {
+    this.carregarContas();
 
     this.contasService.consultarSaldoConsolidado().subscribe({
       next: (saldo) => {

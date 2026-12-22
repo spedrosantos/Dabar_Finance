@@ -11,6 +11,7 @@ export interface Conta {
   agencia: string | null;
   numero: string | null;
   criadaEm: string;
+  ativa: boolean;
 }
 
 export interface CadastrarConta {
@@ -46,5 +47,17 @@ export class Contas {
 
   consultarSaldoConsolidado() {
     return this.http.get<number>(`${this.apiUrl}/saldo/consolidado`)
+  }
+
+  arquivar(id: number) {
+    return this.http.patch<void>(`${this.apiUrl}/${id}/arquivar`, {});
+  }
+
+  reativar(id: number) {
+    return this.http.patch<void>(`${this.apiUrl}/${id}/reativar`, {});
+  }
+
+  excluir(id: number) {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

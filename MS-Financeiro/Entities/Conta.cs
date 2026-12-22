@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DabarFinance.Financeiro.Api.Entities;
+
 [Table("contas")]
 public class Conta
 {
@@ -20,4 +21,6 @@ public class Conta
     public string? Numero { get; set; }
     [Column("criada_em")]
     public DateTimeOffset CriadaEm { get; set; }
+    [Column("ativa")]
+    public bool Ativa { get; set; } = true;
 }
