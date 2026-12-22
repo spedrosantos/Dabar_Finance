@@ -1,17 +1,144 @@
-<section aria-labelledby="titulo-contas">
-  <h1 id="titulo-contas">Contas</h1>
-  @if (carregando()) {
-    <p role="status">Carregando contas...</p>
-  } @else if (erro()) {
-    <p role="alert">Não foi possível carregar suas contas. Tente novamente mais tarde.</p>
-  } @else if (listaContas().length === 0) {
-    <p>Você ainda não tem contas cadastradas.</p>
-  } @else {
-    @for (conta of listaContas(); track conta.id) {
-      <div>
-        <h2>{{ conta.nome }}</h2>
-        <p>{{ conta.tipo }}</p>
-      </div>
+<section class="pagina-contas">
+    <header class="cabecalho-contas">
+        <div>
+            <h1>Minhas contas</h1>
+            <p>Gerencie suas contas e acompanhe seus saldos.</p>
+        </div>
+
+        <button class="btn-nova-conta" type="button" (click)="abrirFormulario()">
+            <span>+</span>
+            Nova conta
+        </button>
+    </header>
+
+    @if (formularioAberto()) {
+    <div class="modal-overlay">
+        <section class="modal-conta">
+            <header class="modal-cabecalho">
+                <div>
+                    <h2>Nova conta</h2>
+                    <p>Preencha os dados da sua conta.</p>
+                </div>
+
+                <button type="button" (click)="fecharFormulario()">
+                    &times;
+                </button>
+            </header>
+
+            <form (ngSubmit)="salvarConta()">
+                <div class="campo">
+                    <label for="nome">Nome da conta</label>
+                    <input id="nome" type="text" name="nome" [(ngModel)]="nomeConta" placeholder="Ex.: Conta principal"
+                        required>
+                </div>
+
+                <div class="campo">
+                    <label for="tipo">Tipo de conta</label>
+                    <select id="tipo" name="tipo" [(ngModel)]="tipoConta">
+                        <option value="BANCO">Banco</option>
+                        <option value="CARTEIRA">Carteira</option>
+                    </select>
+                </div>
+
+                @if (tipoConta === 'BANCO') {
+                <div class="campo">
+                    <label for="instituicao">Instituição financeira</label>
+                    <select id="instituicao" name="instituicao" [(ngModel)]="instituicaoId" required>
+                        <option [ngValue]="null">Selecione um banco</option>
+
+                        @for (instituicao of listaInstituicoes(); track instituicao.id) {
+                        <option [ngValue]="instituicao.id">
+                            {{ instituicao.nome }}
+                        </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="campos-duplos">
+                    <div class="campo">
+                        <label for="agencia">Agência</label>
+                        <input id="agencia" type="text" name="agencia" [(ngModel)]="agencia" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="numero">Número da conta</label>
+                        <input id="numero" type="text" name="numero" [(ngModel)]="numero" required>
+                    </div>
+                </div>
+                }
+
+                @if (erroCadastro()) {
+                <p class="erro-cadastro" role="alert">
+                    {{ erroCadastro() }}
+                </p>
+                }
+
+                <footer class="modal-acoes">
+                    <button type="button" class="btn-cancelar" (click)="fecharFormulario()">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="btn-salvar" [disabled]="salvando()">
+                        {{ salvando() ? 'Salvando...' : 'Salvar conta' }}
+                    </button>
+                </footer>
+            </form>
+        </section>
+    </div>
     }
-  }
+
+    <section class="resumo-contas">
+        <article class="card-resumo">
+            <span class="rotulo">Saldo consolidado</span>
+
+            @if (erroSaldo()) {
+            <strong>Indisponível</strong>
+            } @else if (saldoConsolidado() === null) {
+            <strong>Carregando...</strong>
+            } @else {
+            <strong>{{ saldoConsolidado() | currency:'BRL' }}</strong>
+            }
+
+            <span class="descricao">Saldo total das suas contas</span>
+        </article>
+
+        <article class="card-resumo">
+            <span class="rotulo">Contas cadastradas</span>
+            <strong>{{ listaContas().length }}</strong>
+            <span class="descricao">Contas vinculadas ao seu perfil</span>
+        </article>
+    </section>
+
+    <section class="secao-lista">
+        <div class="titulo-secao">
+            <div>
+                <h2>Suas contas</h2>
+                <p>Visualize e gerencie suas contas cadastradas.</p>
+            </div>
+        </div>
+
+        @if (carregando()) {
+        <p role="status">Carregando suas contas...</p>
+        } @else if (erro()) {
+        <p role="alert">Não foi possível carregar suas contas.</p>
+        } @else if (listaContas().length === 0) {
+        <div class="estado-vazio">
+            <h3>Nenhuma conta cadastrada</h3>
+            <p>Adicione sua primeira conta para começar a organizar suas finanças.</p>
+        </div>
+        } @else {
+        <div class="lista-contas">
+            @for (conta of listaContas(); track conta.id) {
+            <article class="card-conta">
+                <div>
+                    <h3>{{ conta.nome }}</h3>
+                    <span>{{ conta.tipo }}</span>
+                </div>
+
+                <span class="tipo-conta">{{ conta.tipo }}</span>
+            </article>
+            }
+        </div>
+        }
+    </section>
 </section>
