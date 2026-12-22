@@ -4,7 +4,6 @@ import { Dashboard } from './features/dashboard/dashboard';
 import { authGuard } from './core/guards/auth-guard';
 import { MainLayout } from './layouts/main-layout/main-layout';
 
-
 export const routes: Routes = [
   {
     path: '',
@@ -23,6 +22,10 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         component: Dashboard
+      },
+      {
+        path: 'contas',
+        loadComponent: () => import('./features/contas/contas').then(m => m.Contas)
       }
     ]
   }

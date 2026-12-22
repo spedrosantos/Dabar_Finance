@@ -134,6 +134,18 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/openapi/v1.json", "Dabar Finance API");
+        options.UseRequestInterceptor("""
+            (request) => {
+                if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method?.toUpperCase())) {
+                    const token = document.cookie.split('; ')
+                        .find(cookie => cookie.startsWith('XSRF-TOKEN='))
+                        ?.substring('XSRF-TOKEN='.length);
+                    if (token) request.headers['X-XSRF-TOKEN'] = decodeURIComponent(token);
+                }
+                request.credentials = 'same-origin';
+                return request;
+            }
+            """);
     });
 }
 

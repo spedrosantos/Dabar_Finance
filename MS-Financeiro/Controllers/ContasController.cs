@@ -152,7 +152,7 @@ public class ContasController : ControllerBase
     public async Task<ActionResult> ConsultarSaldoConsolidado()
     {
 
-       var idUsuario = ObterIdUsuario();
+        var idUsuario = ObterIdUsuario();
 
         if (idUsuario == null)
         {
@@ -172,6 +172,84 @@ public class ContasController : ControllerBase
         return Ok(saldoConsolidado);
 
 
+    }
+
+    [HttpPatch("{id:long}/arquivar")]
+    public async Task<IActionResult> Arquivar(long id)
+    {
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+            return Unauthorized();
+
+        var conta = await _context.Contas
+            .FirstOrDefaultAsync(c =>
+                c.Id == id && c.UsuarioId == idUsuario.Value);
+
+        if (conta == null)
+            return NotFound("Conta não encontrada.");
+
+        if (!conta.Ativa)
+            return BadRequest("Esta conta já está arquivada.");
+
+        conta.Ativa = false;
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    [HttpPatch("{id:long}/reativar")]
+    public async Task<IActionResult> Reativar(long id)
+    {
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+            return Unauthorized();
+
+        var conta = await _context.Contas
+            .FirstOrDefaultAsync(c =>
+                c.Id == id && c.UsuarioId == idUsuario.Value);
+
+        if (conta == null)
+            return NotFound("Conta não encontrada.");
+
+        if (conta.Ativa)
+            return BadRequest("Esta conta já está ativa.");
+
+        conta.Ativa = true;
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+
+    [HttpDelete("{id:long}")]
+    public async Task<IActionResult> Excluir(long id)
+    {
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+            return Unauthorized();
+
+        var conta = await _context.Contas
+            .FirstOrDefaultAsync(c =>
+                c.Id == id && c.UsuarioId == idUsuario.Value);
+
+        if (conta == null)
+            return NotFound("Conta não encontrada.");
+
+        bool possuiMovimentacoes = await _context.Movimentacoes
+            .AnyAsync(m => m.ContaId == id);
+
+        if (possuiMovimentacoes)
+            return Conflict("Não é possível excluir uma conta que possui movimentações. Arquive-a.");
+
+        _context.Contas.Remove(conta);
+        await _context.SaveChangesAsync();
+
+        return NoContent();
     }
 
     [HttpGet("{id:long}/extrato")]
