@@ -14,4 +14,6 @@ public class CadastrarMovimentacaoDTO
     public string Descricao { get; set; } = string.Empty;
     [Required]
     public DateOnly DataMovimentacao { get; set; }
+    
+    public long? CategoriaId { get; set; }
 }
