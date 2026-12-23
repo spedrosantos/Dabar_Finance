@@ -1,0 +1,257 @@
+<section class="pagina-dashboard">
+
+    <header class="cabecalho-dashboard">
+        <div>
+            <h1>Visão geral</h1>
+            <p>Acompanhe sua saúde financeira em um só lugar.</p>
+        </div>
+
+        <div class="campo-periodo">
+            <label>Período</label>
+
+            <div class="seletores-periodo">
+                <select aria-label="Mês" [value]="mesSelecionado()" (change)="alterarMes($any($event.target).value)">
+
+                    @for (mes of meses; track mes.valor) {
+                    <option [value]="mes.valor">
+                        {{ mes.nome }}
+                    </option>
+                    }
+                </select>
+
+                <select aria-label="Ano" [value]="anoSelecionado()" (change)="alterarAno($any($event.target).value)">
+
+                    @for (ano of anos(); track ano) {
+                    <option [value]="ano">
+                        {{ ano }}
+                    </option>
+                    }
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <section class="resumo-dashboard">
+
+        <article class="card-resumo card-patrimonio">
+            <span class="rotulo">Saldo total</span>
+
+            @if (carregandoSaldo()) {
+            <span class="skeleton skeleton-valor"></span>
+            } @else if (erroSaldo()) {
+            <strong>Indisponível</strong>
+            } @else {
+            <strong>{{ saldoTotal() | currency:'BRL' }}</strong>
+            }
+
+            <span class="descricao">Saldo consolidado das contas</span>
+        </article>
+
+        <article class="card-resumo">
+            <span class="rotulo">Receitas</span>
+
+            @if (carregandoMovimentacoes()) {
+            <span class="skeleton skeleton-valor"></span>
+            } @else if (erroMovimentacoes()) {
+            <strong>Indisponível</strong>
+            } @else {
+            <strong class="valor-receita">
+                {{ receitas() | currency:'BRL' }}
+            </strong>
+            }
+
+            <span class="descricao">Entradas do mês</span>
+        </article>
+
+        <article class="card-resumo">
+            <span class="rotulo">Despesas</span>
+
+            @if (carregandoMovimentacoes()) {
+            <span class="skeleton skeleton-valor"></span>
+            } @else if (erroMovimentacoes()) {
+            <strong>Indisponível</strong>
+            } @else {
+            <strong class="valor-despesa">
+                {{ despesas() | currency:'BRL' }}
+            </strong>
+            }
+
+            <span class="descricao">Saídas do mês</span>
+        </article>
+
+        <article class="card-resumo">
+            <span class="rotulo">Saldo do mês</span>
+
+            @if (carregandoMovimentacoes()) {
+            <span class="skeleton skeleton-valor"></span>
+            } @else if (erroMovimentacoes()) {
+            <strong>Indisponível</strong>
+            } @else {
+            <strong [class.valor-receita]="saldoMes() > 0" [class.valor-despesa]="saldoMes() < 0">
+                {{ saldoMes() | currency:'BRL' }}
+            </strong>
+            }
+
+            <span class="descricao">Receitas menos despesas</span>
+        </article>
+    </section>
+
+    <section class="graficos-dashboard">
+
+        <article class="card-grafico">
+
+            <div class="titulo-secao">
+                <h2>Evolução financeira</h2>
+                <p>Receitas e despesas dos últimos seis meses.</p>
+            </div>
+
+            @if (carregandoMovimentacoes()) {
+            <div class="skeleton skeleton-grafico"></div>
+            } @else if (erroMovimentacoes()) {
+            <div class="estado-grafico">
+                Não foi possível carregar os dados.
+            </div>
+            } @else {
+            <div class="area-grafico">
+                <canvas #canvasEvolucao></canvas>
+            </div>
+            }
+
+        </article>
+
+        <article class="card-grafico">
+
+            <div class="titulo-secao">
+                <h2>Despesas por categoria</h2>
+                <p>Distribuição dos gastos do mês.</p>
+            </div>
+
+            @if (carregandoMovimentacoes()) {
+            <div class="skeleton skeleton-grafico"></div>
+            } @else if (erroMovimentacoes()) {
+            <div class="estado-grafico">
+                Não foi possível carregar os dados.
+            </div>
+            } @else if (despesasPorCategoria().length === 0) {
+            <div class="estado-grafico">
+                Nenhuma despesa registrada neste período.
+            </div>
+            } @else {
+            <div class="area-grafico">
+                <canvas #canvasCategorias></canvas>
+            </div>
+            }
+
+        </article>
+
+    </section>
+
+    <section class="detalhes-dashboard">
+
+        <article class="card-detalhes">
+
+            <div class="titulo-secao">
+                <h2>Minhas contas</h2>
+                <p>Saldo disponível por conta.</p>
+            </div>
+
+            @if (carregandoContas()) {
+            @for (item of [1, 2, 3]; track item) {
+            <div class="linha-conta">
+                <span class="skeleton skeleton-conta"></span>
+                <span class="skeleton skeleton-saldo"></span>
+            </div>
+            }
+            } @else if (erroContas()) {
+            <p class="mensagem-vazia">
+                Não foi possível carregar as contas.
+            </p>
+            } @else if (contasComSaldo().length === 0) {
+            <p class="mensagem-vazia">
+                Nenhuma conta ativa cadastrada.
+            </p>
+            } @else {
+            @for (conta of contasComSaldo(); track conta.id) {
+            <div class="linha-conta">
+
+                <div class="dados-conta">
+                    <strong>{{ conta.nome }}</strong>
+                    <span>
+                        {{ conta.tipo === 'BANCO'
+                        ? 'Conta bancária'
+                        : 'Carteira' }}
+                    </span>
+                </div>
+
+                <strong class="saldo-conta">
+                    {{ conta.saldo === null
+                    ? 'Indisponível'
+                    : (conta.saldo | currency:'BRL') }}
+                </strong>
+
+            </div>
+            }
+            }
+
+        </article>
+
+        <article class="card-detalhes">
+
+            <div class="titulo-secao">
+                <h2>Últimas movimentações</h2>
+                <p>Seus cinco lançamentos mais recentes.</p>
+            </div>
+
+            @if (carregandoMovimentacoes()) {
+            @for (item of [1, 2, 3]; track item) {
+            <div class="linha-movimentacao">
+                <span class="skeleton skeleton-icone"></span>
+                <span class="skeleton skeleton-conta"></span>
+                <span class="skeleton skeleton-saldo"></span>
+            </div>
+            }
+            } @else if (erroMovimentacoes()) {
+            <p class="mensagem-vazia">
+                Não foi possível carregar as movimentações.
+            </p>
+            } @else if (ultimasMovimentacoes().length === 0) {
+            <p class="mensagem-vazia">
+                Nenhuma movimentação registrada.
+            </p>
+            } @else {
+            @for (movimentacao of ultimasMovimentacoes(); track movimentacao.id) {
+            <div class="linha-movimentacao">
+
+                <span class="icone-movimentacao" [class.receita]="movimentacao.tipo === 'RECEITA'"
+                    [class.despesa]="movimentacao.tipo === 'DESPESA'">
+
+                    @switch (movimentacao.tipo) {
+                    @case ('RECEITA') { ↙ }
+                    @case ('DESPESA') { ↗ }
+                    @default { ⇄ }
+                    }
+
+                </span>
+
+                <div class="dados-movimentacao">
+                    <strong>{{ movimentacao.descricao || movimentacao.tipo }}</strong>
+                    <span>{{ movimentacao.categoriaNome || 'Sem categoria' }}</span>
+                </div>
+
+                <div class="valores-movimentacao">
+                    <strong [class.valor-receita]="movimentacao.tipo === 'RECEITA'"
+                        [class.valor-despesa]="movimentacao.tipo === 'DESPESA'">
+                        {{ movimentacao.valor | currency:'BRL' }}
+                    </strong>
+
+                    <span>
+                        {{ movimentacao.dataMovimentacao | date:'dd/MM/yyyy' }}
+                    </span>
+                </div>
+
+            </div>
+            }
+            }
+        </article>
+    </section>
+</section>
