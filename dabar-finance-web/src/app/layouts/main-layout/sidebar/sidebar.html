@@ -43,12 +43,16 @@
 
         <div class="dados-perfil">
             <div class="avatar">
+                @if (carregando()) {
+                <span class="skeleton skeleton-avatar" aria-hidden="true"></span>
+                } @else {
                 <span>{{ nomeUsuario().charAt(0).toUpperCase() }}</span>
+                }
             </div>
 
             <div class="dados-usuario">
                 @if (carregando()) {
-                <p>Carregando...</p>
+                <span class="skeleton skeleton-perfil" role="status" aria-label="Carregando perfil"></span>
                 } @else if (erro()) {
                 <p>Perfil indisponível</p>
                 } @else {
