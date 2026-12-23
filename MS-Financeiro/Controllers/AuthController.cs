@@ -45,8 +45,20 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Login([FromBody] LoginDTO dto)
     {
 
+        // Serializa tentativas simultâneas para a mesma conta no PostgreSQL.
+        await using var transaction = await _context.Database.BeginTransactionAsync();
         var usuario = await _context.Usuarios
-    .FirstOrDefaultAsync(u => u.Email == dto.Email);
+            .FromSqlInterpolated($"SELECT * FROM usuarios WHERE email = {dto.Email} FOR UPDATE")
+            .SingleOrDefaultAsync();
+
+        var agora = DateTimeOffset.UtcNow;
+        if (usuario?.LoginBloqueadoAte > agora)
+        {
+            Response.Headers.RetryAfter = Math.Ceiling(
+                (usuario.LoginBloqueadoAte.Value - agora).TotalSeconds)
+                .ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return StatusCode(StatusCodes.Status429TooManyRequests);
+        }
 
         var temHash = !string.IsNullOrEmpty(usuario?.SenhaHash);
         var resultado = Hasher.VerifyHashedPassword(
@@ -57,8 +69,28 @@ public class AuthController : ControllerBase
 
         if (usuario == null || !temHash || resultado == PasswordVerificationResult.Failed)
         {
+            if (usuario != null)
+            {
+                usuario.TentativasLoginFalhas = usuario.LoginBloqueadoAte <= agora
+                    ? 1 : usuario.TentativasLoginFalhas + 1;
+                usuario.LoginBloqueadoAte = usuario.TentativasLoginFalhas >= 5
+                    ? agora.AddMinutes(15) : null;
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+                if (usuario.LoginBloqueadoAte is { } bloqueadoAte)
+                {
+                    Response.Headers.RetryAfter = Math.Ceiling((bloqueadoAte - agora).TotalSeconds)
+                        .ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    return StatusCode(StatusCodes.Status429TooManyRequests);
+                }
+            }
             return Unauthorized("E-mail ou senha inválidos.");
         }
+
+        usuario!.TentativasLoginFalhas = 0;
+        usuario.LoginBloqueadoAte = null;
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         var chave = _configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Chave JWT não configurada");

@@ -14,4 +14,8 @@ public class Usuario
     public DateTimeOffset CriadoEm { get; set; }
     [Column("senha_hash")]
     public string SenhaHash { get; set; } = string.Empty;
+    [Column("tentativas_login_falhas")]
+    public int TentativasLoginFalhas { get; set; }
+    [Column("login_bloqueado_ate")]
+    public DateTimeOffset? LoginBloqueadoAte { get; set; }
 }

@@ -135,26 +135,80 @@ form {
         }
     }
 
-    button[type='submit'] {
-        padding: 16px;
-        border: none;
-        border-radius: 8px;
-        background: var(--midnight);
-        color: var(--white);
-        font: inherit;
-        font-weight: 500;
-        cursor: pointer;
-        transition: background 0.2s;
+}
 
-        &:hover {
-            background: var(--safira);
-        }
+.botao-entrar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 54px;
+    width: 100%;
+    padding: 14px 18px;
+    border: 1px solid var(--midnight);
+    border-radius: 10px;
+    background: var(--midnight);
+    color: var(--white);
+    box-shadow: 0 6px 16px rgba(13, 35, 59, 0.16);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
 
-        &:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-        }
+    svg {
+        width: 19px;
+        height: 19px;
+        flex: 0 0 19px;
     }
+
+    &:hover:not(:disabled) {
+        background: var(--safira);
+        border-color: var(--safira);
+        box-shadow: 0 9px 20px rgba(13, 35, 59, 0.2);
+        transform: translateY(-1px);
+    }
+
+    &:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--safira);
+        outline-offset: 3px;
+    }
+
+    &.botao-carregando {
+        background: var(--safira);
+        border-color: var(--safira);
+        cursor: progress;
+    }
+
+    &.botao-bloqueado {
+        background: #f4e9d1;
+        border-color: #e8c78d;
+        color: #694300;
+        box-shadow: none;
+        cursor: not-allowed;
+    }
+}
+
+.botao-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .botao-entrar { transition: none; }
+    .botao-spinner { animation-duration: 1.8s; }
 }
 
 .campo-senha {
@@ -231,8 +285,40 @@ input:-webkit-autofill {
 }
 
 .form-content .mensagem-erro {
-    color: #b91c1c;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    margin: -4px 0 4px;
+    border: 1px solid #f5b8b8;
+    border-radius: 10px;
+    background: #fff1f1;
+    color: #8f1d1d;
+    box-shadow: 0 3px 12px rgba(143, 29, 29, 0.06);
     font-size: 13px;
     font-weight: 500;
-    margin: -8px 0 4px;
+    line-height: 1.5;
+}
+
+.form-content .mensagem-bloqueio {
+    border-color: #e8c78d;
+    background: #fff8e9;
+    color: #694300;
+    box-shadow: 0 3px 12px rgba(105, 67, 0, 0.06);
+}
+
+.mensagem-icone {
+    flex: 0 0 20px;
+    display: grid;
+    place-items: center;
+    margin-top: 1px;
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.mensagem-texto {
+    min-width: 0;
 }

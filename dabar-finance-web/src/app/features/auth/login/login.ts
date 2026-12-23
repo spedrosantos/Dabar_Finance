@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Auth } from '../../../core/services/auth';
@@ -21,6 +21,11 @@ export class Login {
   carregando = signal(false);
   senhaVisivel = signal(false);
   loginBloqueado = signal(false);
+  segundosRestantes = signal(0);
+  tempoRestante = computed(() => {
+    const segundos = this.segundosRestantes();
+    return `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
+  });
   mensagemErro = signal('')
   private readonly destroyRef = inject(DestroyRef);
 
@@ -82,13 +87,20 @@ export class Login {
     this.loginBloqueado.set(true);
     this.mensagemErro.set('Muitas tentativas de login. Aguarde e tente novamente.');
 
-    const timer = setTimeout(() => {
+    const atualizarTempo = () => {
+      const restante = Math.max(0, Math.ceil((bloqueadoAte - Date.now()) / 1000));
+      this.segundosRestantes.set(restante);
+      if (restante > 0) return;
+
+      clearInterval(timer);
       unregister();
       sessionStorage.removeItem(CHAVE_BLOQUEIO_LOGIN);
       this.loginBloqueado.set(false);
       this.mensagemErro.set('');
-    }, Math.max(0, bloqueadoAte - Date.now()));
-    const unregister = this.destroyRef.onDestroy(() => clearTimeout(timer));
+    };
+    const timer = setInterval(atualizarTempo, 1000);
+    const unregister = this.destroyRef.onDestroy(() => clearInterval(timer));
+    atualizarTempo();
   }
 };
 

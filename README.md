@@ -21,6 +21,8 @@ CREATE TABLE usuarios (
     nome text NOT NULL,
     email text NOT NULL UNIQUE,
     senha_hash text NOT NULL,
+    tentativas_login_falhas integer NOT NULL DEFAULT 0,
+    login_bloqueado_ate timestamptz,
     criado_em timestamptz NOT NULL DEFAULT now()
 );
 
@@ -51,6 +53,14 @@ CREATE TABLE movimentacoes (
     data_movimentacao date NOT NULL,
     transferencia_id uuid
 );
+```
+
+Para um banco jÃ¡ criado, aplique esta alteraÃ§Ã£o antes de iniciar a API atualizada:
+
+```sql
+ALTER TABLE usuarios
+    ADD COLUMN IF NOT EXISTS tentativas_login_falhas integer NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS login_bloqueado_ate timestamptz;
 ```
 
 ### API
