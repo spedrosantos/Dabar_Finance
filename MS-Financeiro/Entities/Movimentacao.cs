@@ -20,9 +20,11 @@ public class Movimentacao
     public DateTimeOffset CriadaEm { get; set; }
     [Column("data_movimentacao")]
     public DateOnly DataMovimentacao { get; set; }
-
     [Column("transferencia_id")]
     public Guid? TransferenciaId { get; set; }
-
+    [Column("categoria_id")]
+    public long? CategoriaId { get; set; }
+    [Column("categoria_nome")]
+    public string CategoriaNome { get; set; } = string.Empty;
 
 }

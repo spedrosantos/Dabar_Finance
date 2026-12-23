@@ -83,13 +83,27 @@ public class MovimentacoesController : ControllerBase
             return Unauthorized();
         }
 
+        var categoria = await _context.Categorias
+      .FirstOrDefaultAsync(c =>
+          c.Id == dto.CategoriaId &&
+          c.UsuarioId == idUsuario.Value &&
+          c.Tipo == dto.Tipo
+      );
+
+        if (categoria == null)
+        {
+            return BadRequest("Categoria inválida para esta movimentação.");
+        }
+
         var movimentacao = new Movimentacao
         {
             ContaId = dto.ContaId,
             Valor = dto.Valor,
             Tipo = dto.Tipo,
             Descricao = dto.Descricao,
-            DataMovimentacao = dto.DataMovimentacao
+            DataMovimentacao = dto.DataMovimentacao,
+            CategoriaId = categoria.Id,
+            CategoriaNome = categoria.Nome
         };
 
 
@@ -106,7 +120,6 @@ public class MovimentacoesController : ControllerBase
         {
             return BadRequest("Tipo de movimentacao invalida");
         }
-
 
         await using var transacao = await _context.Database.BeginTransactionAsync();
 

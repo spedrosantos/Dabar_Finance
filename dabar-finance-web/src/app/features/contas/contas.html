@@ -105,7 +105,7 @@
             @if (erroSaldo()) {
             <strong>Indisponível</strong>
             } @else if (saldoConsolidado() === null) {
-            <strong>Carregando...</strong>
+            <span class="skeleton skeleton-saldo" role="status" aria-label="Carregando saldo consolidado"></span>
             } @else {
             <strong>{{ saldoConsolidado() | currency:'BRL' }}</strong>
             }
@@ -115,7 +115,13 @@
 
         <article class="card-resumo">
             <span class="rotulo">Contas cadastradas</span>
+            @if (carregando()) {
+            <span class="skeleton skeleton-contagem" role="status" aria-label="Carregando quantidade de contas"></span>
+            } @else if (erro()) {
+            <strong>Indisponível</strong>
+            } @else {
             <strong>{{ listaContas().length }}</strong>
+            }
             <span class="descricao">Contas vinculadas ao seu perfil</span>
         </article>
     </section>
@@ -143,7 +149,16 @@
         </div>
 
         @if (carregando()) {
-        <p role="status">Carregando suas contas...</p>
+        <div class="lista-contas" role="status" aria-label="Carregando suas contas">
+            @for (item of [1, 2, 3]; track item) {
+            <div class="card-conta card-conta-skeleton" aria-hidden="true">
+                <span class="skeleton skeleton-titulo"></span>
+                <span class="skeleton skeleton-subtitulo"></span>
+                <span class="skeleton skeleton-detalhes"></span>
+                <span class="skeleton skeleton-saldo"></span>
+            </div>
+            }
+        </div>
         } @else if (erro()) {
         <p role="alert">Não foi possível carregar suas contas.</p>
         } @else if (filtroContas() === 'ATIVAS') {
@@ -200,7 +215,7 @@
                         <strong class="saldo-erro">Indisponível</strong>
                         } @else if (saldosContas()[conta.id] === null ||
                         saldosContas()[conta.id] === undefined) {
-                        <strong class="saldo-carregando">Carregando...</strong>
+                        <span class="skeleton skeleton-saldo" role="status" aria-label="Carregando saldo da conta"></span>
                         } @else {
                         <strong>
                             {{ saldosContas()[conta.id] | currency:'BRL' }}
@@ -287,7 +302,7 @@
                         <strong class="saldo-erro">Indisponível</strong>
                         } @else if (saldosContas()[conta.id] === null ||
                         saldosContas()[conta.id] === undefined) {
-                        <strong class="saldo-carregando">Carregando...</strong>
+                        <span class="skeleton skeleton-saldo" role="status" aria-label="Carregando saldo da conta"></span>
                         } @else {
                         <strong>
                             {{ saldosContas()[conta.id] | currency:'BRL' }}

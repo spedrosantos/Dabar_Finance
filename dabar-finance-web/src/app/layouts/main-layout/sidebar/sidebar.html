@@ -27,6 +27,12 @@
                 <path d="M7 5V3h10v2" />
             </svg>
             }
+            @case ('tags') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 4h10l8 8-9 9-9-9V4z" />
+                <circle cx="8" cy="8" r="1" />
+            </svg>
+            }
             }
 
             <span>{{ itemMenu.item }}</span>
@@ -43,12 +49,16 @@
 
         <div class="dados-perfil">
             <div class="avatar">
+                @if (carregando()) {
+                <span class="skeleton skeleton-avatar" aria-hidden="true"></span>
+                } @else {
                 <span>{{ nomeUsuario().charAt(0).toUpperCase() }}</span>
+                }
             </div>
 
             <div class="dados-usuario">
                 @if (carregando()) {
-                <p>Carregando...</p>
+                <span class="skeleton skeleton-perfil" role="status" aria-label="Carregando perfil"></span>
                 } @else if (erro()) {
                 <p>Perfil indisponível</p>
                 } @else {

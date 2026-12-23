@@ -640,8 +640,24 @@
         font-size: 13px;
     }
 
-    .saldo-carregando {
-        color: #9aa4b2;
-        font-size: 13px;
-    }
+}
+
+.skeleton-saldo {
+    width: 120px;
+    height: 28px;
+}
+
+.skeleton-contagem {
+    width: 48px;
+    height: 32px;
+}
+
+.card-conta-skeleton {
+    min-height: 270px;
+    align-items: flex-start;
+
+    .skeleton-titulo { width: 65%; height: 24px; }
+    .skeleton-subtitulo { width: 40%; height: 15px; }
+    .skeleton-detalhes { width: 55%; height: 36px; margin-top: 12px; }
+    .skeleton-saldo { margin-top: auto; }
 }
