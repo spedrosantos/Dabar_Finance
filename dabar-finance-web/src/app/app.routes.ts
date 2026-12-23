@@ -26,7 +26,11 @@ export const routes: Routes = [
       {
         path: 'contas',
         loadComponent: () => import('./features/contas/contas').then(m => m.Contas)
-      }
+      },
+      {
+        path: 'categorias',
+        loadComponent: () => import('./features/categorias/categorias').then(m => m.Categorias)
+      },
     ]
   }
 ];
