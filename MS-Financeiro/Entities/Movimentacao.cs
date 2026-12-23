@@ -24,6 +24,7 @@ public class Movimentacao
     public Guid? TransferenciaId { get; set; }
     [Column("categoria_id")]
     public long? CategoriaId { get; set; }
-
+    [Column("categoria_nome")]
+    public string CategoriaNome { get; set; } = string.Empty;
 
 }

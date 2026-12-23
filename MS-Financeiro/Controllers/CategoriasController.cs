@@ -170,12 +170,6 @@ public class CategoriasController : ControllerBase
         if (categoria == null)
             return NotFound("Categoria não encontrada.");
 
-        bool possuiMovimentacoes = await _context.Movimentacoes
-            .AnyAsync(m => m.CategoriaId == id);
-
-        if (possuiMovimentacoes)
-            return Conflict("Não é possível excluir uma categoria que possui movimentações.");
-
         _context.Categorias.Remove(categoria);
         await _context.SaveChangesAsync();
 

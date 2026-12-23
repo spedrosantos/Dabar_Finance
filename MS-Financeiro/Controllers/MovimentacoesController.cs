@@ -83,6 +83,18 @@ public class MovimentacoesController : ControllerBase
             return Unauthorized();
         }
 
+        var categoria = await _context.Categorias
+      .FirstOrDefaultAsync(c =>
+          c.Id == dto.CategoriaId &&
+          c.UsuarioId == idUsuario.Value &&
+          c.Tipo == dto.Tipo
+      );
+
+        if (categoria == null)
+        {
+            return BadRequest("Categoria inválida para esta movimentação.");
+        }
+
         var movimentacao = new Movimentacao
         {
             ContaId = dto.ContaId,
@@ -90,7 +102,8 @@ public class MovimentacoesController : ControllerBase
             Tipo = dto.Tipo,
             Descricao = dto.Descricao,
             DataMovimentacao = dto.DataMovimentacao,
-            CategoriaId = dto.CategoriaId
+            CategoriaId = categoria.Id,
+            CategoriaNome = categoria.Nome
         };
 
 
@@ -106,23 +119,6 @@ public class MovimentacoesController : ControllerBase
         if (movimentacao.Tipo != "RECEITA" && movimentacao.Tipo != "DESPESA")
         {
             return BadRequest("Tipo de movimentacao invalida");
-        }
-
-        if (dto.CategoriaId == null)
-        {
-            return BadRequest("Categoria obrigatória.");
-        }
-
-        var categoriaValida = await _context.Categorias
-            .AnyAsync(c =>
-                c.Id == dto.CategoriaId &&
-                c.UsuarioId == idUsuario.Value &&
-                c.Tipo == dto.Tipo
-            );
-
-        if (!categoriaValida)
-        {
-            return BadRequest("Categoria inválida para esta movimentação.");
         }
 
         await using var transacao = await _context.Database.BeginTransactionAsync();
