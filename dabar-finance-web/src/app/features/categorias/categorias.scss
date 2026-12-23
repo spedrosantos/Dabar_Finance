@@ -133,9 +133,11 @@
     font-size: 21px;
     font-weight: 500;
 
+    svg { width: 20px; height: 20px; }
+
     &.despesa {
-        background: #f5f0e3;
-        color: #8b681f;
+        background: #fbefed;
+        color: #b43c35;
     }
 
     &.receita {
@@ -447,6 +449,10 @@
     gap: 10px;
 
     button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
         min-height: 44px;
         border: 1px solid #e8e4dc;
         border-radius: 8px;
@@ -458,21 +464,24 @@
         cursor: pointer;
         transition: 0.2s;
 
+        svg { width: 17px; height: 17px; flex: none; }
+
         &:hover {
             border-color: #c8922a;
         }
 
-        &.selecionado {
-            border-color: #c8922a;
-            background: #faf6ec;
-            color: #8b681f;
+        &.tipo-despesa.selecionado {
+            border-color: #b43c35;
+            background: #fbefed;
+            color: #b43c35;
             font-weight: 600;
         }
 
-        &:last-child.selecionado {
+        &.tipo-receita.selecionado {
             border-color: #8bb99a;
             background: #eaf3ed;
             color: #3c7953;
+            font-weight: 600;
         }
     }
 }

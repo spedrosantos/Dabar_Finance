@@ -26,10 +26,11 @@ export class Sidebar implements OnInit {
   erro = signal<boolean>(false);
   erroLogout = signal<string>('');
 
- itensMenu: ItemMenu[] = [
+itensMenu: ItemMenu[] = [
   { item: 'Dashboard', rota: '/dashboard', icone: 'layout-dashboard' },
+  { item: 'Lançamentos', rota: '/lancamentos', icone: 'arrow-left-right' },
   { item: 'Contas', rota: '/contas', icone: 'wallet' },
-  { item: 'Categorias', rota: '/categorias', icone: 'tags' }
+  { item: 'Categorias', rota: '/categorias', icone: 'tags' },
 ];
 
   sair(): void {

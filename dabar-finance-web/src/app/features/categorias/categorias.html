@@ -54,75 +54,6 @@
 
   <div class="grupos-categorias">
 
-    <!-- DESPESAS -->
-    <section class="grupo-categorias">
-
-      <div class="grupo-cabecalho">
-        <div>
-          <h2>Despesas</h2>
-          <p>Organize seus gastos.</p>
-        </div>
-
-        <div class="campo-busca">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-            aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m16 16 5 5" />
-          </svg>
-          <input class="input-filtro" type="search" aria-label="Buscar categorias de despesa"
-            placeholder="Buscar despesa..." [ngModel]="filtroDespesas()" (ngModelChange)="filtroDespesas.set($event)" />
-        </div>
-      </div>
-
-      @if (categoriasDespesas().length === 0) {
-      <div class="estado-vazio">
-        <p>
-          {{ filtroDespesas()
-          ? 'Nenhuma despesa encontrada para essa busca.'
-          : 'Nenhuma categoria de despesa cadastrada.' }}
-        </p>
-      </div>
-      } @else {
-      <div class="lista-categorias">
-        @for (categoria of categoriasDespesas(); track categoria.id) {
-        <article class="item-categoria">
-          <div class="categoria-identidade">
-            <div class="categoria-icone despesa" aria-hidden="true">
-              <span>−</span>
-            </div>
-
-            <div class="categoria-info">
-              <strong>{{ categoria.nome }}</strong>
-              <span>Despesa</span>
-            </div>
-          </div>
-
-          <div class="categoria-acoes">
-            <button class="botao-acao" type="button" [disabled]="processandoCategoriaId() === categoria.id"
-              (click)="editarCategoria(categoria)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 20h9M16 4l4 4L9 19l-5 1 1-5L16 4z" />
-              </svg>
-              Editar
-            </button>
-
-            <button class="botao-acao excluir" type="button" [disabled]="processandoCategoriaId() === categoria.id"
-              (click)="excluirCategoria(categoria)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
-              </svg>
-              Excluir
-            </button>
-          </div>
-        </article>
-        }
-      </div>
-      }
-
-    </section>
-
     <!-- RECEITAS -->
     <section class="grupo-categorias">
 
@@ -157,12 +88,85 @@
         <article class="item-categoria">
           <div class="categoria-identidade">
             <div class="categoria-icone receita" aria-hidden="true">
-              <span>+</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 5 19 19M19 9v10H9" />
+              </svg>
             </div>
 
             <div class="categoria-info">
               <strong>{{ categoria.nome }}</strong>
               <span>Receita</span>
+            </div>
+          </div>
+
+          <div class="categoria-acoes">
+            <button class="botao-acao" type="button" [disabled]="processandoCategoriaId() === categoria.id"
+              (click)="editarCategoria(categoria)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9M16 4l4 4L9 19l-5 1 1-5L16 4z" />
+              </svg>
+              Editar
+            </button>
+
+            <button class="botao-acao excluir" type="button" [disabled]="processandoCategoriaId() === categoria.id"
+              (click)="excluirCategoria(categoria)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+              </svg>
+              Excluir
+            </button>
+          </div>
+        </article>
+        }
+      </div>
+      }
+
+    </section>
+
+    <!-- DESPESAS -->
+    <section class="grupo-categorias">
+
+      <div class="grupo-cabecalho">
+        <div>
+          <h2>Despesas</h2>
+          <p>Organize seus gastos.</p>
+        </div>
+
+        <div class="campo-busca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m16 16 5 5" />
+          </svg>
+          <input class="input-filtro" type="search" aria-label="Buscar categorias de despesa"
+            placeholder="Buscar despesa..." [ngModel]="filtroDespesas()" (ngModelChange)="filtroDespesas.set($event)" />
+        </div>
+      </div>
+
+      @if (categoriasDespesas().length === 0) {
+      <div class="estado-vazio">
+        <p>
+          {{ filtroDespesas()
+          ? 'Nenhuma despesa encontrada para essa busca.'
+          : 'Nenhuma categoria de despesa cadastrada.' }}
+        </p>
+      </div>
+      } @else {
+      <div class="lista-categorias">
+        @for (categoria of categoriasDespesas(); track categoria.id) {
+        <article class="item-categoria">
+          <div class="categoria-identidade">
+            <div class="categoria-icone despesa" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 19 19 5M9 5h10v10" />
+              </svg>
+            </div>
+
+            <div class="categoria-info">
+              <strong>{{ categoria.nome }}</strong>
+              <span>Despesa</span>
             </div>
           </div>
 
@@ -233,12 +237,18 @@
           <span id="rotulo-tipo-categoria">Tipo</span>
 
           <div class="tipo-categoria">
-            <button type="button" [class.selecionado]="tipoCategoria === 'DESPESA'" (click)="tipoCategoria = 'DESPESA'">
-              Despesa
+            <button type="button" class="tipo-receita" [class.selecionado]="tipoCategoria === 'RECEITA'" (click)="tipoCategoria = 'RECEITA'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 5 19 19M19 9v10H9" />
+              </svg>
+              Receita
             </button>
 
-            <button type="button" [class.selecionado]="tipoCategoria === 'RECEITA'" (click)="tipoCategoria = 'RECEITA'">
-              Receita
+            <button type="button" class="tipo-despesa" [class.selecionado]="tipoCategoria === 'DESPESA'" (click)="tipoCategoria = 'DESPESA'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 19 19 5M9 5h10v10" />
+              </svg>
+              Despesa
             </button>
           </div>
         </div>

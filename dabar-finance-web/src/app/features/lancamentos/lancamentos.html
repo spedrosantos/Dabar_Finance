@@ -1,0 +1,339 @@
+<section class="pagina-lancamentos">
+
+    <header class="cabecalho-lancamentos">
+        <div>
+            <h1>Lançamentos</h1>
+            <p>Acompanhe suas receitas, despesas e transferências.</p>
+        </div>
+
+        <button class="btn-novo-lancamento" type="button" (click)="abrirFormulario()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+            Novo lançamento
+        </button>
+    </header>
+
+    <section class="resumo-lancamentos">
+
+        <article class="card-resumo">
+            <span class="rotulo">Receitas</span>
+            @if (carregando()) {
+            <span class="skeleton skeleton-resumo" role="status" aria-label="Carregando receitas"></span>
+            } @else {
+            <strong class="valor-receita">{{ receitas() | currency:'BRL' }}</strong>
+            }
+            <span class="descricao">Total de entradas</span>
+        </article>
+
+        <article class="card-resumo">
+            <span class="rotulo">Despesas</span>
+            @if (carregando()) {
+            <span class="skeleton skeleton-resumo" role="status" aria-label="Carregando despesas"></span>
+            } @else {
+            <strong class="valor-despesa">{{ despesas() | currency:'BRL' }}</strong>
+            }
+            <span class="descricao">Total de saídas</span>
+        </article>
+
+        <article class="card-resumo">
+            <span class="rotulo">Saldo do período</span>
+            @if (carregando()) {
+            <span class="skeleton skeleton-resumo" role="status" aria-label="Carregando saldo do período"></span>
+            } @else {
+            <strong>{{ saldoPeriodo() | currency:'BRL' }}</strong>
+            }
+            <span class="descricao">Receitas menos despesas</span>
+        </article>
+
+        <article class="card-resumo">
+            <span class="rotulo">Movimentações</span>
+            @if (carregando()) {
+            <span class="skeleton skeleton-resumo skeleton-resumo-curto" role="status"
+                aria-label="Carregando quantidade de movimentações"></span>
+            } @else {
+            <strong>{{ quantidadeMovimentacoes() }}</strong>
+            }
+            <span class="descricao">Lançamentos registrados</span>
+        </article>
+
+    </section>
+
+    <section class="secao-lista">
+
+        <div class="titulo-secao">
+            <div>
+                <h2>Histórico de movimentações</h2>
+                <p>Consulte e acompanhe suas movimentações financeiras.</p>
+            </div>
+        </div>
+
+        <div class="barra-filtros">
+            <div class="filtros-lancamentos">
+                <button type="button" [class.ativo]="filtroTipo() === 'TODOS'" (click)="filtroTipo.set('TODOS')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                    </svg>
+                    Todos
+                </button>
+
+                <button type="button" [class.ativo]="filtroTipo() === 'RECEITA'" (click)="filtroTipo.set('RECEITA')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 5 19 19M19 9v10H9" />
+                    </svg>
+                    Receitas
+                </button>
+
+                <button type="button" [class.ativo]="filtroTipo() === 'DESPESA'" (click)="filtroTipo.set('DESPESA')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 19 19 5M9 5h10v10" />
+                    </svg>
+                    Despesas
+                </button>
+
+                <button type="button" [class.ativo]="filtroTipo() === 'TRANSFERENCIA'"
+                    (click)="filtroTipo.set('TRANSFERENCIA')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4" />
+                    </svg>
+                    Transferências
+                </button>
+            </div>
+
+            <div class="campo-data">
+                <label for="dataInicio">De</label>
+                <input id="dataInicio" type="date" [ngModel]="dataInicio()" (ngModelChange)="dataInicio.set($event)"
+                    [max]="dataFim() || null" />
+            </div>
+
+            <div class="campo-data">
+                <label for="dataFim">Até</label>
+                <input id="dataFim" type="date" [ngModel]="dataFim()" (ngModelChange)="dataFim.set($event)"
+                    [min]="dataInicio() || null" [max]="hojeISO" />
+            </div>
+
+            <div class="busca-lancamentos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-4-4" />
+                </svg>
+
+                <input type="search" placeholder="Buscar lançamento..." [ngModel]="termoBusca()"
+                    (ngModelChange)="termoBusca.set($event)" />
+            </div>
+        </div>
+
+
+        @if (carregando()) {
+
+        <div class="lista-lancamentos" role="status" aria-label="Carregando lançamentos">
+            @for (item of [1, 2, 3, 4]; track item) {
+            <div class="card-lancamento card-lancamento-skeleton" aria-hidden="true">
+                <span class="skeleton skeleton-icone"></span>
+                <span class="skeleton-dados">
+                    <span class="skeleton skeleton-titulo"></span>
+                    <span class="skeleton skeleton-subtitulo"></span>
+                </span>
+                <span class="skeleton-detalhes">
+                    <span class="skeleton skeleton-data"></span>
+                    <span class="skeleton skeleton-valor"></span>
+                </span>
+            </div>
+            }
+        </div>
+
+        } @else if (erro()) {
+
+        <div class="estado-vazio">
+            <h3>Não foi possível carregar os lançamentos</h3>
+            <p>Tente novamente em alguns instantes.</p>
+            <button type="button" (click)="carregarMovimentacoes()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 11a8 8 0 1 1-2.4-5.7M20 4v6h-6" />
+                </svg>
+                Tentar novamente
+            </button>
+        </div>
+
+        } @else if (movimentacoesFiltradas().length === 0) {
+
+        <div class="estado-vazio">
+            <h3>Nenhuma movimentação encontrada</h3>
+            <p>Seus lançamentos aparecerão aqui.</p>
+        </div>
+
+        } @else {
+
+        <div class="lista-lancamentos">
+
+            @for (movimentacao of movimentacoesFiltradas(); track movimentacao.id) {
+
+            <article class="card-lancamento">
+
+                <div class="icone-lancamento" [class.receita]="movimentacao.tipo === 'RECEITA'"
+                    [class.despesa]="movimentacao.tipo === 'DESPESA'"
+                    [class.transferencia]="movimentacao.transferenciaId !== null">
+
+                    @if (movimentacao.tipo === 'RECEITA') {
+                    <span>↙</span>
+                    } @else if (movimentacao.tipo === 'DESPESA') {
+                    <span>↗</span>
+                    } @else {
+                    <span>⇄</span>
+                    }
+
+                </div>
+
+                <div class="dados-lancamento">
+                    <strong>{{ movimentacao.descricao }}</strong>
+                    <span>
+                        {{ movimentacao.categoriaNome || 'Sem categoria' }}
+                        · {{ nomeConta(movimentacao.contaId) }}
+                    </span>
+                </div>
+
+                <div class="detalhes-lancamento">
+                    <span>{{ movimentacao.dataMovimentacao | date:'dd/MM/yyyy' }}</span>
+
+                    <strong [class.valor-receita]="movimentacao.valor > 0"
+                        [class.valor-despesa]="movimentacao.valor < 0">
+                        {{ movimentacao.valor | currency:'BRL' }}
+                    </strong>
+                </div>
+
+            </article>
+
+            }
+
+        </div>
+
+        }
+        @if (formularioAberto()) {
+        <div class="modal-overlay" (click)="fecharFormulario()">
+
+            <div class="modal-lancamento" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-lancamento"
+                (click)="$event.stopPropagation()">
+
+                <div class="cabecalho-modal">
+                    <div>
+                        <h2 id="titulo-modal-lancamento">Novo lançamento</h2>
+                        <p>Registre uma nova movimentação financeira.</p>
+                    </div>
+
+                    <button type="button" class="btn-fechar-modal" (click)="fecharFormulario()" aria-label="Fechar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <path d="M5 5l14 14M19 5 5 19" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="formulario-lancamento">
+
+                    <div class="campo-formulario">
+                        <label>Tipo de lançamento</label>
+
+                        <div class="seletor-tipo">
+                            <button type="button" [class.ativo]="tipoLancamento() === 'RECEITA'"
+                                (click)="tipoLancamento.set('RECEITA'); categoriaLancamento.set(null)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M5 5 19 19M19 9v10H9" />
+                                </svg>
+                                Receita
+                            </button>
+
+                            <button type="button" [class.ativo]="tipoLancamento() === 'DESPESA'"
+                                (click)="tipoLancamento.set('DESPESA'); categoriaLancamento.set(null)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M5 19 19 5M9 5h10v10" />
+                                </svg>
+                                Despesa
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="nomeLancamento">Descrição</label>
+                        <input id="nomeLancamento" type="text" placeholder="Ex.: Compra no supermercado"
+                            [ngModel]="nomeLancamento()" (ngModelChange)="nomeLancamento.set($event)" maxlength="150" />
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="valorLancamento">Valor</label>
+                        <input id="valorLancamento" type="number" placeholder="0,00" min="0.01" step="0.01"
+                            [ngModel]="valorLancamento()"
+                            (ngModelChange)="valorLancamento.set($event === null || $event === '' ? null : +$event)" />
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="contaLancamento">Conta</label>
+                        <select id="contaLancamento" [ngModel]="contaLancamento()"
+                            (ngModelChange)="contaLancamento.set($event ? +$event : null)">
+                            <option [ngValue]="null">Selecione uma conta</option>
+
+                            @for (conta of contasAtivas(); track conta.id) {
+                            <option [value]="conta.id">
+                                {{ conta.nome }}
+                            </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="categoriaLancamento">Categoria</label>
+                        <select id="categoriaLancamento" [ngModel]="categoriaLancamento()"
+                            (ngModelChange)="categoriaLancamento.set($event ? +$event : null)">
+                            <option [ngValue]="null">Selecione uma categoria</option>
+
+                            @for (categoria of categoriasDisponiveis(); track categoria.id) {
+                            <option [value]="categoria.id">
+                                {{ categoria.nome }}
+                            </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="dataLancamento">Data</label>
+                        <input id="dataLancamento" type="date" [ngModel]="dataLancamento()"
+                            (ngModelChange)="dataLancamento.set($event)" [max]="hojeISO" />
+                    </div>
+
+                    @if (erroCadastro()) {
+                    <p class="erro-formulario" role="alert">
+                        {{ erroCadastro() }}
+                    </p>
+                    }
+
+                </div>
+
+                <div class="acoes-modal">
+                    <button type="button" class="btn-cancelar" (click)="fecharFormulario()" [disabled]="salvando()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <path d="M5 5l14 14M19 5 5 19" />
+                        </svg>
+                        Cancelar
+                    </button>
+
+                    <button type="button" class="btn-salvar" (click)="salvarMovimentacao()" [disabled]="salvando()">
+                        @if (salvando()) {
+                        <span class="spinner-salvar" aria-hidden="true"></span>
+                        } @else {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12.5 10 17l9-10" />
+                        </svg>
+                        }
+                        {{ salvando() ? 'Salvando...' : 'Salvar lançamento' }}
+                    </button>
+                </div>
+
+            </div>
+        </div>
+        }
+    </section>
+
+</section>
