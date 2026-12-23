@@ -98,6 +98,43 @@
     }
 }
 
+.topo-resumo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.icone-resumo,
+.icone-conta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 9px;
+    background: #edf1f6;
+    color: #0d2b4e;
+}
+
+.icone-resumo.receita { background: #edf5ee; color: #16834d; }
+.icone-resumo.despesa { background: #fbefed; color: #b43c35; }
+.icone-resumo.mensal { background: #f8f1e4; color: #8b681f; }
+
+.icone-resumo svg,
+.icone-conta svg,
+.icone-movimentacao svg,
+.icone-titulo {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .valor-receita {
     color: #16834d !important;
 }
@@ -185,6 +222,9 @@
     margin-bottom: 20px;
 
     h2 {
+        display: flex;
+        align-items: center;
+        gap: 9px;
         margin: 0;
         color: #0d2b4e;
         font-size: 19px;
@@ -263,6 +303,8 @@
     }
 }
 
+.linha-conta .dados-conta { margin-right: auto; }
+
 .dados-conta {
     display: flex;
     flex-direction: column;
@@ -339,7 +381,6 @@
     border-radius: 9px;
     background: #f5f0e3;
     color: #8b681f;
-    font-size: 21px;
 
     &.receita {
         background: #edf5ee;

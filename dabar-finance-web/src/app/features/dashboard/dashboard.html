@@ -34,7 +34,7 @@
     <section class="resumo-dashboard">
 
         <article class="card-resumo card-patrimonio">
-            <span class="rotulo">Saldo total</span>
+            <div class="topo-resumo"><span class="icone-resumo patrimonio" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 5V3h10v2M16 15h.01"/></svg></span><span class="rotulo">Saldo total</span></div>
 
             @if (carregandoSaldo()) {
             <span class="skeleton skeleton-valor"></span>
@@ -48,7 +48,7 @@
         </article>
 
         <article class="card-resumo">
-            <span class="rotulo">Receitas</span>
+            <div class="topo-resumo"><span class="icone-resumo receita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/><path d="M4 20h16"/></svg></span><span class="rotulo">Receitas</span></div>
 
             @if (carregandoMovimentacoes()) {
             <span class="skeleton skeleton-valor"></span>
@@ -64,7 +64,7 @@
         </article>
 
         <article class="card-resumo">
-            <span class="rotulo">Despesas</span>
+            <div class="topo-resumo"><span class="icone-resumo despesa" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/><path d="M4 4h16"/></svg></span><span class="rotulo">Despesas</span></div>
 
             @if (carregandoMovimentacoes()) {
             <span class="skeleton skeleton-valor"></span>
@@ -80,7 +80,7 @@
         </article>
 
         <article class="card-resumo">
-            <span class="rotulo">Saldo do mês</span>
+            <div class="topo-resumo"><span class="icone-resumo mensal" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 6h3m2 0h3"/></svg></span><span class="rotulo">Saldo do mês</span></div>
 
             @if (carregandoMovimentacoes()) {
             <span class="skeleton skeleton-valor"></span>
@@ -101,7 +101,7 @@
         <article class="card-grafico">
 
             <div class="titulo-secao">
-                <h2>Evolução financeira</h2>
+                <h2><svg class="icone-titulo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 15l5-5 4 3 5-7"/><path d="M16 6h3v3"/></svg>Evolução financeira</h2>
                 <p>Receitas e despesas dos últimos seis meses.</p>
             </div>
 
@@ -122,7 +122,7 @@
         <article class="card-grafico">
 
             <div class="titulo-secao">
-                <h2>Despesas por categoria</h2>
+                <h2><svg class="icone-titulo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg>Despesas por categoria</h2>
                 <p>Distribuição dos gastos do mês.</p>
             </div>
 
@@ -151,7 +151,7 @@
         <article class="card-detalhes">
 
             <div class="titulo-secao">
-                <h2>Minhas contas</h2>
+                <h2><svg class="icone-titulo" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 15h.01"/></svg>Minhas contas</h2>
                 <p>Saldo disponível por conta.</p>
             </div>
 
@@ -174,6 +174,13 @@
             @for (conta of contasComSaldo(); track conta.id) {
             <div class="linha-conta">
 
+                <span class="icone-conta" aria-hidden="true">
+                    @if (conta.tipo === 'BANCO') {
+                    <svg viewBox="0 0 24 24"><path d="m3 9 9-5 9 5M4 10h16M6 10v8m4-8v8m4-8v8m4-8v8M3 20h18"/></svg>
+                    } @else {
+                    <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h11"/></svg>
+                    }
+                </span>
                 <div class="dados-conta">
                     <strong>{{ conta.nome }}</strong>
                     <span>
@@ -198,7 +205,7 @@
         <article class="card-detalhes">
 
             <div class="titulo-secao">
-                <h2>Últimas movimentações</h2>
+                <h2><svg class="icone-titulo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18m-4-4 4 4-4 4M21 17H3m4-4-4 4 4 4"/></svg>Últimas movimentações</h2>
                 <p>Seus cinco lançamentos mais recentes.</p>
             </div>
 
@@ -222,13 +229,13 @@
             @for (movimentacao of ultimasMovimentacoes(); track movimentacao.id) {
             <div class="linha-movimentacao">
 
-                <span class="icone-movimentacao" [class.receita]="movimentacao.tipo === 'RECEITA'"
+                <span class="icone-movimentacao" aria-hidden="true" [class.receita]="movimentacao.tipo === 'RECEITA'"
                     [class.despesa]="movimentacao.tipo === 'DESPESA'">
 
                     @switch (movimentacao.tipo) {
-                    @case ('RECEITA') { ↙ }
-                    @case ('DESPESA') { ↗ }
-                    @default { ⇄ }
+                    @case ('RECEITA') { <svg viewBox="0 0 24 24"><path d="M5 5 19 19m-8 0h8v-8"/></svg> }
+                    @case ('DESPESA') { <svg viewBox="0 0 24 24"><path d="M5 19 19 5m-8 0h8v8"/></svg> }
+                    @default { <svg viewBox="0 0 24 24"><path d="M3 7h18m-4-4 4 4-4 4M21 17H3m4-4-4 4 4 4"/></svg> }
                     }
 
                 </span>
