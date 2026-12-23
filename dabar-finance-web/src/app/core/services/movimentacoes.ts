@@ -35,7 +35,7 @@ export interface Transferir {
   providedIn: 'root',
 })
 export class Movimentacoes {
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   private readonly apiUrl = `${environment.apiBaseUrl}/movimentacoes`;
   private readonly transferenciasUrl = `${environment.apiBaseUrl}/transferencias`;
@@ -53,6 +53,8 @@ export class Movimentacoes {
   }
 
   transferir(dto: Transferir) {
-    return this.http.post<void>(this.transferenciasUrl, dto);
+    return this.http.post(this.transferenciasUrl, dto, {
+      responseType: 'text'
+    });
   }
 }
