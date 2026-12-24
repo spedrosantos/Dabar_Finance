@@ -5,11 +5,14 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.OpenApi;
 using System.Threading.RateLimiting;
+using System.Security.Claims;
+using DabarFinance.Financeiro.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 var conexao = builder.Configuration.GetConnectionString("DabarFinance");
 
 builder.Services.AddDbContext<FinanceiroDbContext>(options => options.UseNpgsql(conexao));
+builder.Services.AddTransient<EmailCadastro>();
 
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
@@ -77,6 +80,26 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 context.Token = context.Request.Cookies["dabar_token"];
 
                 return Task.CompletedTask;
+            },
+            OnTokenValidated = async context =>
+            {
+                var idTexto = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier)
+                    ?? context.Principal?.FindFirstValue("sub");
+                var versaoTexto = context.Principal?.FindFirstValue("session_version");
+                if (!long.TryParse(idTexto, out var idUsuario) ||
+                    !long.TryParse(versaoTexto, out var versaoToken))
+                {
+                    context.Fail("Sessão inválida.");
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<FinanceiroDbContext>();
+                var versaoAtual = await db.Usuarios.AsNoTracking()
+                    .Where(u => u.Id == idUsuario)
+                    .Select(u => (long?)u.SessaoVersao)
+                    .SingleOrDefaultAsync();
+                if (versaoAtual != versaoToken)
+                    context.Fail("Sessão revogada.");
             }
         };
     });
@@ -102,6 +125,22 @@ builder.Services.AddRateLimiter(options =>
         {
             PermitLimit = 5,
             Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
+    options.AddPolicy("Cadastro", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 3,
+            Window = TimeSpan.FromMinutes(10),
+            QueueLimit = 0
+        }));
+    options.AddPolicy("ConfirmacaoCadastro", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,
+            Window = TimeSpan.FromMinutes(10),
             QueueLimit = 0
         }));
     options.OnRejected = (context, cancellationToken) =>

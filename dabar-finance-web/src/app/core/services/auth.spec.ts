@@ -50,4 +50,22 @@ describe('Auth', () => {
     http.expectOne('/api/Usuarios/me').flush({ id: 1 });
     http.expectOne('/api/Auth/csrf').flush(null);
   });
+
+  it('solicita cadastro após obter CSRF', () => {
+    service.solicitarCadastro('Pessoa', 'pessoa@example.com').subscribe();
+    http.expectOne('/api/Auth/csrf').flush(null);
+    const cadastro = http.expectOne('/api/Usuarios');
+    expect(cadastro.request.method).toBe('POST');
+    expect(cadastro.request.body).toEqual({ nome: 'Pessoa', email: 'pessoa@example.com' });
+    cadastro.flush({ mensagem: 'Confira o e-mail.' });
+  });
+
+  it('envia token e senha na confirmação', () => {
+    service.confirmarCadastro('token', 'senha-segura').subscribe();
+    http.expectOne('/api/Auth/csrf').flush(null);
+    const confirmacao = http.expectOne('/api/Usuarios/confirmar-cadastro');
+    expect(confirmacao.request.method).toBe('POST');
+    expect(confirmacao.request.body).toEqual({ token: 'token', senha: 'senha-segura' });
+    confirmacao.flush(null);
+  });
 });

@@ -18,4 +18,6 @@ public class Usuario
     public int TentativasLoginFalhas { get; set; }
     [Column("login_bloqueado_ate")]
     public DateTimeOffset? LoginBloqueadoAte { get; set; }
+    [Column("sessao_versao")]
+    public long SessaoVersao { get; set; }
 }

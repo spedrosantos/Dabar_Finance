@@ -15,6 +15,15 @@ export const routes: Routes = [
     component: Login,
   },
   {
+    path: 'cadastro',
+    loadComponent: () => import('./features/auth/cadastro/cadastro').then(m => m.Cadastro),
+  },
+  {
+    path: 'confirmar-cadastro',
+    loadComponent: () => import('./features/auth/confirmar-cadastro/confirmar-cadastro')
+      .then(m => m.ConfirmarCadastro),
+  },
+  {
     path: '',
     component: MainLayout,
     canActivate: [authGuard],

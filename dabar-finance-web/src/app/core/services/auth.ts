@@ -38,6 +38,20 @@ export class Auth {
     return this.http.get<void>(`${environment.apiBaseUrl}/Auth/csrf`);
   }
 
+  solicitarCadastro(nome: string, email: string) {
+    return this.gerarCsrf().pipe(
+      switchMap(() => this.http.post<{ mensagem: string }>(
+        `${environment.apiBaseUrl}/Usuarios`, { nome, email }))
+    );
+  }
+
+  confirmarCadastro(token: string, senha: string) {
+    return this.gerarCsrf().pipe(
+      switchMap(() => this.http.post<void>(
+        `${environment.apiBaseUrl}/Usuarios/confirmar-cadastro`, { token, senha }))
+    );
+  }
+
 
   login(email: string, senha: string) {
     const credenciais = {

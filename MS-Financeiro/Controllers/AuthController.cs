@@ -47,8 +47,9 @@ public class AuthController : ControllerBase
 
         // Serializa tentativas simultâneas para a mesma conta no PostgreSQL.
         await using var transaction = await _context.Database.BeginTransactionAsync();
+        var email = dto.Email.Trim().ToLowerInvariant();
         var usuario = await _context.Usuarios
-            .FromSqlInterpolated($"SELECT * FROM usuarios WHERE email = {dto.Email} FOR UPDATE")
+            .FromSqlInterpolated($"SELECT * FROM usuarios WHERE LOWER(email) = {email} FOR UPDATE")
             .SingleOrDefaultAsync();
 
         var agora = DateTimeOffset.UtcNow;
@@ -102,7 +103,8 @@ public class AuthController : ControllerBase
         {
             Subject = new ClaimsIdentity(new[]
             {
-        new Claim("sub", usuario.Id.ToString())
+        new Claim("sub", usuario.Id.ToString()),
+        new Claim("session_version", usuario.SessaoVersao.ToString(System.Globalization.CultureInfo.InvariantCulture))
     }),
 
             Expires = DateTime.UtcNow.AddMinutes(30),
@@ -132,8 +134,21 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("logout")]
-    public IActionResult Logout()
+    [Microsoft.AspNetCore.Authorization.Authorize]
+    public async Task<IActionResult> Logout()
     {
+        var idTexto = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+        var versaoTexto = User.FindFirstValue("session_version");
+        if (!long.TryParse(idTexto, out var idUsuario) ||
+            !long.TryParse(versaoTexto, out var versaoToken))
+            return Unauthorized();
+
+        await _context.Usuarios
+            .Where(u => u.Id == idUsuario && u.SessaoVersao == versaoToken)
+            .ExecuteUpdateAsync(atualizacao => atualizacao
+                .SetProperty(u => u.SessaoVersao, u => u.SessaoVersao + 1));
+
         Response.Cookies.Delete("dabar_token", new CookieOptions
         {
             HttpOnly = true,
