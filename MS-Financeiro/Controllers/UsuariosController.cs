@@ -6,6 +6,7 @@ using DabarFinance.Financeiro.Api.DTOs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using Microsoft.AspNetCore.RateLimiting;
 
 
 [ApiController]
@@ -51,6 +52,7 @@ public class UsuariosController : ControllerBase
     }
 
     [HttpPost]
+    [EnableRateLimiting("Cadastro")]
     public async Task<IActionResult> Cadastrar([FromBody] CadastrarUsuarioDTO dto)
     {
         var usuario = new Usuario
