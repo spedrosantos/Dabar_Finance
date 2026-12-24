@@ -33,6 +33,22 @@ public class TransferenciasController : ControllerBase
             return Unauthorized();
         }
 
+        if (!Request.Headers.TryGetValue("Idempotency-Key", out var chaveHeader) ||
+            chaveHeader.Count != 1 || !Guid.TryParseExact(chaveHeader.ToString(), "D", out var chave) ||
+            chave == Guid.Empty)
+            return BadRequest("Idempotency-Key deve ser um UUID válido.");
+
+        await using var transacao = await _context.Database.BeginTransactionAsync();
+        var hash = Idempotencia.Hash(dto);
+        var (registro, nova) = await Idempotencia.ReservarAsync(_context, idUsuario.Value,
+            Idempotencia.Transferencia, chave, hash);
+        if (!nova)
+        {
+            if (registro.HashRequisicao != hash)
+                return Conflict("Chave de idempotência já usada com dados diferentes.");
+            return Ok("Transferencia realizada");
+        }
+
         var contaOrigem = await _context.Contas.AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == dto.ContaOrigemId);
 
@@ -92,8 +108,6 @@ public class TransferenciasController : ControllerBase
         }
 
 
-        await using var transacao = await _context.Database.BeginTransactionAsync();
-
         var primeiroId = Math.Min(dto.ContaOrigemId, dto.ContaDestinoId);
         var segundoId = Math.Max(dto.ContaOrigemId, dto.ContaDestinoId);
 
@@ -119,6 +133,9 @@ public class TransferenciasController : ControllerBase
         _context.Movimentacoes.Add(movimentacaoSaida);
         _context.Movimentacoes.Add(movimentacaoEntrada);
         await _context.SaveChangesAsync();
+
+        await Idempotencia.ConcluirAsync(_context, idUsuario.Value,
+            Idempotencia.Transferencia, chave, movimentacaoSaida.Id);
 
         await transacao.CommitAsync();
 

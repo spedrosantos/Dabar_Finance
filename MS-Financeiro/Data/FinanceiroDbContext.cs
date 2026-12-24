@@ -17,9 +17,12 @@ public class FinanceiroDbContext : DbContext
     public DbSet<Conta> Contas { get; set; }
     public DbSet<Movimentacao> Movimentacoes { get; set; }
     public DbSet<Categoria> Categorias { get; set; }
+    public DbSet<OperacaoIdempotente> OperacoesIdempotentes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
+    modelBuilder.Entity<OperacaoIdempotente>()
+        .HasKey(o => new { o.UsuarioId, o.TipoOperacao, o.Chave });
     modelBuilder.Entity<Usuario>()
     .Property(u => u.CriadoEm)
     .HasDefaultValueSql("NOW()");

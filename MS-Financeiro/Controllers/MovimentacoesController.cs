@@ -83,6 +83,22 @@ public class MovimentacoesController : ControllerBase
             return Unauthorized();
         }
 
+        if (!Request.Headers.TryGetValue("Idempotency-Key", out var chaveHeader) ||
+            chaveHeader.Count != 1 || !Guid.TryParseExact(chaveHeader.ToString(), "D", out var chave) ||
+            chave == Guid.Empty)
+            return BadRequest("Idempotency-Key deve ser um UUID válido.");
+
+        await using var transacao = await _context.Database.BeginTransactionAsync();
+        var (registro, nova) = await Idempotencia.ReservarAsync(_context, idUsuario.Value,
+            Idempotencia.Lancamento, chave, Idempotencia.Hash(dto));
+        if (!nova)
+        {
+            if (registro.HashRequisicao != Idempotencia.Hash(dto))
+                return Conflict("Chave de idempotência já usada com dados diferentes.");
+            var existente = await _context.Movimentacoes.SingleAsync(m => m.Id == registro.ResultadoId);
+            return CreatedAtAction(nameof(BuscarId), new { id = existente.Id }, existente);
+        }
+
         var categoria = await _context.Categorias
       .FirstOrDefaultAsync(c =>
           c.Id == dto.CategoriaId &&
@@ -121,8 +137,6 @@ public class MovimentacoesController : ControllerBase
             return BadRequest("Tipo de movimentacao invalida");
         }
 
-        await using var transacao = await _context.Database.BeginTransactionAsync();
-
         var contas = await _context.Contas
           .FromSqlInterpolated(
               $"SELECT * FROM contas WHERE id = {dto.ContaId} FOR UPDATE")
@@ -155,6 +169,9 @@ public class MovimentacoesController : ControllerBase
 
         _context.Movimentacoes.Add(movimentacao);
         await _context.SaveChangesAsync();
+
+        await Idempotencia.ConcluirAsync(_context, idUsuario.Value,
+            Idempotencia.Lancamento, chave, movimentacao.Id);
 
         await transacao.CommitAsync();
 
