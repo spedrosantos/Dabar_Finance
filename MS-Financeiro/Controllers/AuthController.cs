@@ -47,8 +47,9 @@ public class AuthController : ControllerBase
 
         // Serializa tentativas simultâneas para a mesma conta no PostgreSQL.
         await using var transaction = await _context.Database.BeginTransactionAsync();
+        var email = dto.Email.Trim().ToLowerInvariant();
         var usuario = await _context.Usuarios
-            .FromSqlInterpolated($"SELECT * FROM usuarios WHERE email = {dto.Email} FOR UPDATE")
+            .FromSqlInterpolated($"SELECT * FROM usuarios WHERE LOWER(email) = {email} FOR UPDATE")
             .SingleOrDefaultAsync();
 
         var agora = DateTimeOffset.UtcNow;

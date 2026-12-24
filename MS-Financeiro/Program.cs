@@ -6,11 +6,13 @@ using System.Text;
 using Microsoft.OpenApi;
 using System.Threading.RateLimiting;
 using System.Security.Claims;
+using DabarFinance.Financeiro.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 var conexao = builder.Configuration.GetConnectionString("DabarFinance");
 
 builder.Services.AddDbContext<FinanceiroDbContext>(options => options.UseNpgsql(conexao));
+builder.Services.AddTransient<EmailCadastro>();
 
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
@@ -130,6 +132,14 @@ builder.Services.AddRateLimiter(options =>
         _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = 3,
+            Window = TimeSpan.FromMinutes(10),
+            QueueLimit = 0
+        }));
+    options.AddPolicy("ConfirmacaoCadastro", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,
             Window = TimeSpan.FromMinutes(10),
             QueueLimit = 0
         }));

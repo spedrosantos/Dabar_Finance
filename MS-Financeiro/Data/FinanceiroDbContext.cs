@@ -18,11 +18,13 @@ public class FinanceiroDbContext : DbContext
     public DbSet<Movimentacao> Movimentacoes { get; set; }
     public DbSet<Categoria> Categorias { get; set; }
     public DbSet<OperacaoIdempotente> OperacoesIdempotentes { get; set; }
+    public DbSet<SolicitacaoCadastro> SolicitacoesCadastro { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
     modelBuilder.Entity<OperacaoIdempotente>()
         .HasKey(o => new { o.UsuarioId, o.TipoOperacao, o.Chave });
+    modelBuilder.Entity<SolicitacaoCadastro>().HasKey(s => s.Email);
     modelBuilder.Entity<Usuario>()
     .Property(u => u.CriadoEm)
     .HasDefaultValueSql("NOW()");
