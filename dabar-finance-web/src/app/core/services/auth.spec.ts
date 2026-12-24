@@ -33,11 +33,16 @@ describe('Auth', () => {
   });
 
   it('renova CSRF antes do logout', () => {
+    sessionStorage.setItem('dabar-operacao-pendente-7', 'operacao-de-teste');
+    sessionStorage.setItem('chave-de-outro-recurso', 'preservar');
     service.logout().subscribe();
     http.expectOne('/api/Auth/csrf').flush(null);
     const logout = http.expectOne('/api/Auth/Logout');
     expect(logout.request.method).toBe('POST');
     logout.flush(null);
+    expect(sessionStorage.getItem('dabar-operacao-pendente-7')).toBeNull();
+    expect(sessionStorage.getItem('chave-de-outro-recurso')).toBe('preservar');
+    sessionStorage.removeItem('chave-de-outro-recurso');
   });
 
   it('renova CSRF ao restaurar uma sessão', () => {
