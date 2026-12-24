@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.OpenApi;
 using System.Threading.RateLimiting;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 var conexao = builder.Configuration.GetConnectionString("DabarFinance");
@@ -77,6 +78,26 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 context.Token = context.Request.Cookies["dabar_token"];
 
                 return Task.CompletedTask;
+            },
+            OnTokenValidated = async context =>
+            {
+                var idTexto = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier)
+                    ?? context.Principal?.FindFirstValue("sub");
+                var versaoTexto = context.Principal?.FindFirstValue("session_version");
+                if (!long.TryParse(idTexto, out var idUsuario) ||
+                    !long.TryParse(versaoTexto, out var versaoToken))
+                {
+                    context.Fail("Sessão inválida.");
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<FinanceiroDbContext>();
+                var versaoAtual = await db.Usuarios.AsNoTracking()
+                    .Where(u => u.Id == idUsuario)
+                    .Select(u => (long?)u.SessaoVersao)
+                    .SingleOrDefaultAsync();
+                if (versaoAtual != versaoToken)
+                    context.Fail("Sessão revogada.");
             }
         };
     });
