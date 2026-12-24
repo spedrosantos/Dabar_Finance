@@ -274,7 +274,7 @@
 
         }
         @if (formularioAberto()) {
-        <div class="modal-overlay" (click)="!salvando() && fecharFormulario()">
+        <div class="modal-overlay" (click)="!salvando() && !operacaoPendente() && fecharFormulario()">
 
             <div class="modal-lancamento" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-lancamento"
                 (click)="$event.stopPropagation()">
@@ -285,7 +285,7 @@
                         <p>Registre uma nova movimentação financeira.</p>
                     </div>
 
-                    <button type="button" class="btn-fechar-modal" (click)="fecharFormulario()" [disabled]="salvando()"
+                    <button type="button" class="btn-fechar-modal" (click)="fecharFormulario()" [disabled]="salvando() || !!operacaoPendente()"
                         aria-label="Fechar">
 
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -298,13 +298,18 @@
 
                 <div class="formulario-lancamento">
 
+                    @if (operacaoPendente()) {
+                    <p role="status">Há uma operação pendente. Reenvie-a com a mesma chave ou descarte-a para iniciar outra.</p>
+                    <p>{{ operacaoPendente()!.tipo === 'TRANSFERENCIA' ? 'Transferência' : 'Lançamento' }} de {{ operacaoPendente()!.dados.valor | currency:'BRL' }}.</p>
+                    }
+
                     <div class="campo-formulario">
                         <label>Tipo de lançamento</label>
 
                         <div class="seletor-tipo">
 
                             <button type="button" [class.ativo]="tipoLancamento() === 'RECEITA'"
-                                (click)="tipoLancamento.set('RECEITA'); categoriaLancamento.set(null)">
+                                (click)="tipoLancamento.set('RECEITA'); categoriaLancamento.set(null)" [disabled]="!!operacaoPendente()">
 
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -315,7 +320,7 @@
                             </button>
 
                             <button type="button" [class.ativo]="tipoLancamento() === 'DESPESA'"
-                                (click)="tipoLancamento.set('DESPESA'); categoriaLancamento.set(null)">
+                                (click)="tipoLancamento.set('DESPESA'); categoriaLancamento.set(null)" [disabled]="!!operacaoPendente()">
 
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -326,7 +331,7 @@
                             </button>
 
                             <button type="button" [class.ativo]="tipoLancamento() === 'TRANSFERENCIA'"
-                                (click)="tipoLancamento.set('TRANSFERENCIA'); categoriaLancamento.set(null)">
+                                (click)="tipoLancamento.set('TRANSFERENCIA'); categoriaLancamento.set(null)" [disabled]="!!operacaoPendente()">
 
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -345,7 +350,7 @@
                         <label for="nomeLancamento">Descrição</label>
 
                         <input id="nomeLancamento" type="text" placeholder="Ex.: Compra no supermercado"
-                            [ngModel]="nomeLancamento()" (ngModelChange)="nomeLancamento.set($event)" maxlength="150" />
+                            [ngModel]="nomeLancamento()" (ngModelChange)="nomeLancamento.set($event)" maxlength="150" [disabled]="!!operacaoPendente()" />
                     </div>
 
                     }
@@ -354,7 +359,7 @@
                         <label for="valorLancamento">Valor</label>
 
                         <input id="valorLancamento" type="text" inputmode="numeric"
-                            [value]="formatarValor(valorLancamento())" (input)="alterarValor($event)" />
+                            [value]="formatarValor(valorLancamento())" (input)="alterarValor($event)" [disabled]="!!operacaoPendente()" />
                     </div>
 
                     <div class="campo-formulario">
@@ -363,7 +368,7 @@
                             {{ tipoLancamento() === 'TRANSFERENCIA' ? 'Conta de origem' : 'Conta' }}
                         </label>
 
-                        <select id="contaLancamento" [ngModel]="contaLancamento()"
+                        <select id="contaLancamento" [ngModel]="contaLancamento()" [disabled]="!!operacaoPendente()"
                             (ngModelChange)="contaLancamento.set($event); contaDestinoLancamento.set(null)">
 
                             <option [ngValue]="null">Selecione uma conta</option>
@@ -385,7 +390,7 @@
                         <label for="contaDestinoLancamento">Conta de destino</label>
 
                         <select id="contaDestinoLancamento" [ngModel]="contaDestinoLancamento()"
-                            (ngModelChange)="contaDestinoLancamento.set($event)" [disabled]="!contaLancamento()">
+                            (ngModelChange)="contaDestinoLancamento.set($event)" [disabled]="!contaLancamento() || !!operacaoPendente()">
 
                             <option [ngValue]="null">Selecione uma conta</option>
 
@@ -405,7 +410,7 @@
                     <div class="campo-formulario">
                         <label for="categoriaLancamento">Categoria</label>
 
-                        <select id="categoriaLancamento" [ngModel]="categoriaLancamento()"
+                        <select id="categoriaLancamento" [ngModel]="categoriaLancamento()" [disabled]="!!operacaoPendente()"
                             (ngModelChange)="categoriaLancamento.set($event)">
 
                             <option [ngValue]="null">Selecione uma categoria</option>
@@ -425,7 +430,7 @@
                         <label for="dataLancamento">Data</label>
 
                         <input id="dataLancamento" type="date" [ngModel]="dataLancamento()"
-                            (ngModelChange)="dataLancamento.set($event)" [max]="hojeISO" />
+                            (ngModelChange)="dataLancamento.set($event)" [max]="hojeISO" [disabled]="!!operacaoPendente()" />
                     </div>
 
                     }
@@ -442,7 +447,11 @@
 
                 <div class="acoes-modal">
 
-                    <button type="button" class="btn-cancelar" (click)="fecharFormulario()" [disabled]="salvando()">
+                    @if (operacaoPendente()) {
+                    <button type="button" class="btn-cancelar" (click)="descartarOperacaoPendente()" [disabled]="salvando()">Descartar operação pendente</button>
+                    }
+
+                    <button type="button" class="btn-cancelar" (click)="fecharFormulario()" [disabled]="salvando() || !!operacaoPendente()">
 
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                             stroke-linecap="round" aria-hidden="true">

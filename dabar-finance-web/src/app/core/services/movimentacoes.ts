@@ -48,12 +48,15 @@ export class Movimentacoes {
     return this.http.get<Movimentacao>(`${this.apiUrl}/${id}`);
   }
 
-  cadastrar(dto: CadastrarMovimentacao) {
-    return this.http.post<Movimentacao>(this.apiUrl, dto);
+  cadastrar(dto: CadastrarMovimentacao, chave: string) {
+    return this.http.post<Movimentacao>(this.apiUrl, dto, {
+      headers: { 'Idempotency-Key': chave }
+    });
   }
 
-  transferir(dto: Transferir) {
+  transferir(dto: Transferir, chave: string) {
     return this.http.post(this.transferenciasUrl, dto, {
+      headers: { 'Idempotency-Key': chave },
       responseType: 'text'
     });
   }

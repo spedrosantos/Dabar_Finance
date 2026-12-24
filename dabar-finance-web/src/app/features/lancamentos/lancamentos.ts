@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 import {
   Movimentacoes as MovimentacoesService,
@@ -19,6 +21,11 @@ import {
 import { Contas as ContasService, Conta } from '../../core/services/contas';
 import { Categorias as CategoriasService, Categoria } from '../../core/services/categorias';
 import { Instituicoes as InstituicoesService, Instituicao } from '../../core/services/instituicoes';
+import { Usuario as UsuarioService } from '../../core/services/usuario';
+
+type OperacaoPendente =
+  | { chave: string; tipo: 'LANCAMENTO'; dados: CadastrarMovimentacao }
+  | { chave: string; tipo: 'TRANSFERENCIA'; dados: Transferir };
 
 
 function dataLocalISO(data: Date): string {
@@ -41,6 +48,9 @@ export class Lancamentos implements OnInit {
   private readonly movimentacoesService = inject(MovimentacoesService);
   private readonly contasService = inject(ContasService);
   private readonly categoriasService = inject(CategoriasService);
+  private readonly usuarioService = inject(UsuarioService);
+  private chaveSessao: string | null = null;
+  readonly operacaoPendente = signal<OperacaoPendente | null>(null);
 
   readonly listaMovimentacoes = signal<Movimentacao[]>([]);
   readonly listaContas = signal<Conta[]>([]);
@@ -189,6 +199,35 @@ export class Lancamentos implements OnInit {
 
 
   ngOnInit(): void {
+    this.usuarioService.obterMeuPerfil().subscribe({
+      next: usuario => {
+        this.chaveSessao = `dabar-operacao-pendente-${usuario.id}`;
+        const salvo = sessionStorage.getItem(this.chaveSessao);
+        if (!salvo) return;
+        try {
+          const pendente = JSON.parse(salvo) as OperacaoPendente;
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pendente.chave) ||
+            !['LANCAMENTO', 'TRANSFERENCIA'].includes(pendente.tipo)) throw new Error('Operação inválida');
+          this.operacaoPendente.set(pendente);
+          if (pendente.tipo === 'TRANSFERENCIA') {
+            this.tipoLancamento.set('TRANSFERENCIA');
+            this.contaLancamento.set(pendente.dados.contaOrigemId);
+            this.contaDestinoLancamento.set(pendente.dados.contaDestinoId);
+            this.valorLancamento.set(pendente.dados.valor);
+          } else {
+            this.tipoLancamento.set(pendente.dados.tipo);
+            this.contaLancamento.set(pendente.dados.contaId);
+            this.categoriaLancamento.set(pendente.dados.categoriaId);
+            this.valorLancamento.set(Math.abs(pendente.dados.valor));
+            this.nomeLancamento.set(pendente.dados.descricao);
+            this.dataLancamento.set(pendente.dados.dataMovimentacao);
+          }
+          this.formularioAberto.set(true);
+        } catch {
+          sessionStorage.removeItem(this.chaveSessao);
+        }
+      }
+    });
     this.carregarMovimentacoes();
     this.carregarContas();
     this.carregarCategorias();
@@ -247,8 +286,58 @@ export class Lancamentos implements OnInit {
     this.contaDestinoLancamento.set(null);
   }
 
+  descartarOperacaoPendente(): void {
+    if (this.salvando()) return;
+    this.limparOperacaoPendente();
+    this.fecharFormulario();
+  }
+
+  private limparOperacaoPendente(): void {
+    if (this.chaveSessao) sessionStorage.removeItem(this.chaveSessao);
+    this.operacaoPendente.set(null);
+  }
+
+  private registrarOperacaoPendente(pendente: OperacaoPendente): void {
+    this.operacaoPendente.set(pendente);
+    if (this.chaveSessao) sessionStorage.setItem(this.chaveSessao, JSON.stringify(pendente));
+  }
+
+  private enviarOperacao(pendente: OperacaoPendente): void {
+    if (this.salvando()) return;
+    this.salvando.set(true);
+    const requisicao: Observable<unknown> = pendente.tipo === 'TRANSFERENCIA'
+      ? this.movimentacoesService.transferir(pendente.dados, pendente.chave)
+      : this.movimentacoesService.cadastrar(pendente.dados, pendente.chave);
+    requisicao.subscribe({
+      next: () => {
+        this.salvando.set(false);
+        this.limparOperacaoPendente();
+        this.fecharFormulario();
+        this.carregarMovimentacoes();
+        this.carregarContas();
+      },
+      error: (erro: HttpErrorResponse) => {
+        this.salvando.set(false);
+        this.erroCadastro.set(erro.status === 0
+          ? 'Resultado incerto. Tente novamente com a mesma operação.'
+          : 'Operação não confirmada. Tente novamente ou descarte a operação pendente.');
+      }
+    });
+  }
+
   salvarMovimentacao(): void {
+    if (this.salvando()) return;
     this.erroCadastro.set('');
+
+    if (!this.chaveSessao) {
+      this.erroCadastro.set('Aguarde a identificação do usuário e tente novamente.');
+      return;
+    }
+
+    if (this.operacaoPendente()) {
+      this.enviarOperacao(this.operacaoPendente()!);
+      return;
+    }
 
     if (this.tipoLancamento() === 'TRANSFERENCIA') {
       this.salvarTransferencia();
@@ -274,27 +363,9 @@ export class Lancamentos implements OnInit {
       dataMovimentacao: this.dataLancamento()
     };
 
-    this.salvando.set(true);
-
-    this.movimentacoesService.cadastrar(dto).subscribe({
-      next: () => {
-        this.salvando.set(false);
-        this.fecharFormulario();
-        this.carregarMovimentacoes();
-        this.carregarContas();
-      },
-      error: erro => {
-        console.error('Erro ao cadastrar movimentação:', erro);
-
-        this.erroCadastro.set(
-          erro.error?.message ||
-          erro.error ||
-          'Não foi possível cadastrar o lançamento.'
-        );
-
-        this.salvando.set(false);
-      }
-    });
+    const pendente: OperacaoPendente = { chave: crypto.randomUUID(), tipo: 'LANCAMENTO', dados: dto };
+    this.registrarOperacaoPendente(pendente);
+    this.enviarOperacao(pendente);
   }
 
   formatarValor(valor: number | null): string {
@@ -334,25 +405,9 @@ export class Lancamentos implements OnInit {
       valor
     };
 
-    this.salvando.set(true);
-
-    this.movimentacoesService.transferir(dto).subscribe({
-      next: () => {
-        this.salvando.set(false);
-        this.fecharFormulario();
-        this.carregarMovimentacoes();
-        this.carregarContas();
-      },
-      error: erro => {
-        this.erroCadastro.set(
-          typeof erro.error === 'string'
-            ? erro.error
-            : 'Não foi possível realizar a transferência.'
-        );
-
-        this.salvando.set(false);
-      }
-    });
+    const pendente: OperacaoPendente = { chave: crypto.randomUUID(), tipo: 'TRANSFERENCIA', dados: dto };
+    this.registrarOperacaoPendente(pendente);
+    this.enviarOperacao(pendente);
   }
   carregarInstituicoes(): void {
     this.instituicoesService.listar().subscribe({
